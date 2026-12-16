@@ -67,7 +67,7 @@ text, change it between the backticks (`` `like this` ``) and save.
 | Free trial form, and the WhatsApp message it sends | `free-trial-CF9Fht-c.js` (the message is built near line 65) |
 | Feedback page, and the WhatsApp message it sends | `feedback-BitDgwkB.js` (the message is built near line 82) |
 | **Which WhatsApp number the forms send to** | `index-j8Eehyj1.js`, line with ``function ks(e, t = `919354439057`)``. Change the number there (country code 91, no + or spaces). It is also the number used by the other "WhatsApp" buttons that send a ready-made message. |
-| Colours and fonts (`--gold`, `--midnight`, `--ivory`, `--terracotta`) | `styles-kE7bDhcs.css`, around line 4480 |
+| Colours (`--gold`, `--midnight`, `--ivory`, `--terracotta`) | `styles-kE7bDhcs.css`, around line 4480 |
 
 The quickest way to find something: search the whole folder for the exact words you see on
 the page.
@@ -79,6 +79,22 @@ before the code loads. After you edit the code, the page shows your new version.
 browser console then logs a React warning (#418) because the HTML copy still has the old
 text. The warning is harmless. To make it go away, make the same text change in that
 page's `.html` files too.
+
+## Font
+
+The whole site uses **Josefin Sans** from Google Fonts. To change it, edit all three places:
+- `assets/styles-kE7bDhcs.css`: `--font-sans`, `--default-font-family` and `.font-display`
+  (the headings);
+- the Google Fonts link in `assets/index-j8Eehyj1.js` (search for `fonts.googleapis.com/css2`);
+- the same link in every `.html` page.
+
+## WhatsApp button
+
+A green WhatsApp button sits in the bottom-right corner of every page, and opens a chat
+with +91 93544 39057 (`https://wa.me/919354439057`). It is added at the end of each `.html`
+page (`<a id="whatsapp-widget" …>`), with its style in `<style id="whatsapp-widget-style">`
+in the page's `<head>`. That style also moves the sound button to the left of the WhatsApp
+button. To change the number, replace `919354439057` in the widget link on every page.
 
 ## How the forms work
 

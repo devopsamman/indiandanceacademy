@@ -90,7 +90,7 @@
 @layer theme {
   :root,
   :host {
-    --font-sans: "Manrope", sans-serif;
+    --font-sans: "Josefin Sans", sans-serif;
     --font-mono:
       ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono",
       "Courier New", monospace;
@@ -146,7 +146,7 @@
     --aspect-video: 16 / 9;
     --default-transition-duration: 0.15s;
     --default-transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
-    --default-font-family: "Manrope", sans-serif;
+    --default-font-family: "Josefin Sans", sans-serif;
     --default-mono-font-family: var(--font-mono);
     --color-border: var(--border);
     --shadow-soft: var(--shadow-soft);
@@ -2165,9 +2165,7 @@
     vertical-align: middle;
   }
   .font-display {
-    font-family:
-      Cormorant Garamond,
-      serif;
+    font-family: "Josefin Sans", sans-serif;
   }
   .font-mono {
     font-family: var(--font-mono);
