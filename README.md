@@ -80,6 +80,20 @@ browser console then logs a React warning (#418) because the HTML copy still has
 text. The warning is harmless. To make it go away, make the same text change in that
 page's `.html` files too.
 
+## Intro screen
+
+The home page opens with a full-screen intro: the YouTube video `4n6EuVzjP00` plays muted
+and on loop as the background, with "Enter the Academy" as the only button. Visitors can't
+click the video, and YouTube's own buttons are never shown. The video's opening frame shows
+first; the video fades in once YouTube's buttons have hidden themselves, about 6 seconds
+after it starts, and the same happens each time it loops. Pressing "Enter the Academy"
+opens a gold ring from the button that reveals the website. The intro shows once per
+browser session.
+
+It lives at the top of `index.html`: the style is in `<style id="yd-intro-style">`, and the
+markup and script are in `<div id="yd-intro">` right after `<body>`. To use another video,
+replace `4n6EuVzjP00` everywhere in `index.html`.
+
 ## Font
 
 The whole site uses **Josefin Sans** from Google Fonts. To change it, edit all three places:
