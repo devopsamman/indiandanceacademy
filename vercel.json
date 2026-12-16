@@ -1,0 +1,703 @@
+{
+  "rewrites": [
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Yoga$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Pranayama$"
+        }
+      ],
+      "destination": "/enquire/category-yoga__course-pranayama.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Arts & Drawing$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Visual Arts$"
+        }
+      ],
+      "destination": "/enquire/category-arts-drawing__course-visual-arts.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Arts & Drawing$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Painting$"
+        }
+      ],
+      "destination": "/enquire/category-arts-drawing__course-painting.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Dance$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Western Dance$"
+        }
+      ],
+      "destination": "/enquire/category-dance__course-western-dance.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Dholak$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-dholak.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Violin$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-violin.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Hindustani Classical$"
+        }
+      ],
+      "destination": "/enquire/category-vocal__course-hindustani-classical.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Light Sugam Sangeet$"
+        }
+      ],
+      "destination": "/enquire/category-vocal__course-light-sugam-sangeet.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Piano$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-piano.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Sitar$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-sitar.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Reality Show & Singing Competition Preparation$"
+        }
+      ],
+      "destination": "/enquire/category-vocal__course-reality-show-singing-competition-preparation.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Arts & Drawing$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Crafts$"
+        }
+      ],
+      "destination": "/enquire/category-arts-drawing__course-crafts.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Yoga$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Mindfulness$"
+        }
+      ],
+      "destination": "/enquire/category-yoga__course-mindfulness.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Bollywood$"
+        }
+      ],
+      "destination": "/enquire/category-vocal__course-bollywood.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Dance$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Kathak$"
+        }
+      ],
+      "destination": "/enquire/category-dance__course-kathak.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Yoga$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Meditation$"
+        }
+      ],
+      "destination": "/enquire/category-yoga__course-meditation.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Arts & Drawing$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Drawing$"
+        }
+      ],
+      "destination": "/enquire/category-arts-drawing__course-drawing.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Tabla$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-tabla.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Guitar$"
+        }
+      ],
+      "destination": "/enquire/category-instruments__course-guitar.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Dance$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Bharatanatyam$"
+        }
+      ],
+      "destination": "/enquire/category-dance__course-bharatanatyam.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Contemporary & Playback$"
+        }
+      ],
+      "destination": "/enquire/category-vocal__course-contemporary-playback.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Yoga$"
+        },
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Hatha Yoga$"
+        }
+      ],
+      "destination": "/enquire/category-yoga__course-hatha-yoga.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Vocal$"
+        }
+      ],
+      "destination": "/enquire/category-vocal.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Acting$"
+        }
+      ],
+      "destination": "/enquire/category-acting.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Instruments$"
+        }
+      ],
+      "destination": "/enquire/category-instruments.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Yoga$"
+        }
+      ],
+      "destination": "/enquire/category-yoga.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Arts & Drawing$"
+        }
+      ],
+      "destination": "/enquire/category-arts-drawing.html"
+    },
+    {
+      "source": "/enquire",
+      "has": [
+        {
+          "type": "query",
+          "key": "category",
+          "value": "^Dance$"
+        }
+      ],
+      "destination": "/enquire/category-dance.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Dholak$"
+        }
+      ],
+      "destination": "/free-trial/course-dholak.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Violin$"
+        }
+      ],
+      "destination": "/free-trial/course-violin.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Bollywood$"
+        }
+      ],
+      "destination": "/free-trial/course-bollywood.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Hatha Yoga$"
+        }
+      ],
+      "destination": "/free-trial/course-hatha-yoga.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Acting$"
+        }
+      ],
+      "destination": "/free-trial/course-acting.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Bharatanatyam$"
+        }
+      ],
+      "destination": "/free-trial/course-bharatanatyam.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Hindustani Classical$"
+        }
+      ],
+      "destination": "/free-trial/course-hindustani-classical.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Painting$"
+        }
+      ],
+      "destination": "/free-trial/course-painting.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Sitar$"
+        }
+      ],
+      "destination": "/free-trial/course-sitar.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Meditation$"
+        }
+      ],
+      "destination": "/free-trial/course-meditation.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Piano$"
+        }
+      ],
+      "destination": "/free-trial/course-piano.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Pranayama$"
+        }
+      ],
+      "destination": "/free-trial/course-pranayama.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Visual Arts$"
+        }
+      ],
+      "destination": "/free-trial/course-visual-arts.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Mindfulness$"
+        }
+      ],
+      "destination": "/free-trial/course-mindfulness.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Crafts$"
+        }
+      ],
+      "destination": "/free-trial/course-crafts.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Light Sugam Sangeet$"
+        }
+      ],
+      "destination": "/free-trial/course-light-sugam-sangeet.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Drawing$"
+        }
+      ],
+      "destination": "/free-trial/course-drawing.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Western Dance$"
+        }
+      ],
+      "destination": "/free-trial/course-western-dance.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Tabla$"
+        }
+      ],
+      "destination": "/free-trial/course-tabla.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Contemporary & Playback$"
+        }
+      ],
+      "destination": "/free-trial/course-contemporary-playback.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Kathak$"
+        }
+      ],
+      "destination": "/free-trial/course-kathak.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Reality Show & Singing Competition Preparation$"
+        }
+      ],
+      "destination": "/free-trial/course-reality-show-singing-competition-preparation.html"
+    },
+    {
+      "source": "/free-trial",
+      "has": [
+        {
+          "type": "query",
+          "key": "course",
+          "value": "^Guitar$"
+        }
+      ],
+      "destination": "/free-trial/course-guitar.html"
+    },
+    {
+      "source": "/about",
+      "destination": "/about/index.html"
+    },
+    {
+      "source": "/education",
+      "destination": "/education/index.html"
+    },
+    {
+      "source": "/enquire",
+      "destination": "/enquire/index.html"
+    },
+    {
+      "source": "/feedback",
+      "destination": "/feedback/index.html"
+    },
+    {
+      "source": "/free-trial",
+      "destination": "/free-trial/index.html"
+    },
+    {
+      "source": "/guruji",
+      "destination": "/guruji/index.html"
+    },
+    {
+      "source": "/studio-recording",
+      "destination": "/studio-recording/index.html"
+    }
+  ]
+}
