@@ -1,0 +1,22 @@
+/* Header fixes for the inner pages (About, Education, Our Instructor, ...).
+   Matches the home page header: six links on one line from 1280px, menu button below that. */
+header nav[aria-label="Primary navigation"] a { white-space: nowrap; }
+header a[href="/free-trial"].bg-gold {
+  white-space: nowrap;
+  border-radius: 999px;
+  padding: 0.2em 1.35em 0;
+  font-family: "Josefin Sans", sans-serif;
+  letter-spacing: 0.06em;
+}
+@media (min-width: 1280px) {
+  header nav[aria-label="Primary navigation"] { display: flex !important; gap: clamp(16px, 1.6vw, 26px) !important; }
+  header nav[aria-label="Primary navigation"] a { font-size: 0.95rem; font-weight: 500; }
+  header nav[aria-label="Primary navigation"] a:is([href="/"], [href="/#community"], [href="/#performances"], [href="/free-trial"], [href="/feedback"]) { display: none; }
+  header nav[aria-label="Primary navigation"] a[href="/#courses"] { order: 1; }
+  header nav[aria-label="Primary navigation"] a[href="/guruji"] { order: 2; }
+  header nav[aria-label="Primary navigation"] a[href="/education"] { order: 3; }
+  header nav[aria-label="Primary navigation"] a[href="/studio-recording"] { order: 4; }
+  header nav[aria-label="Primary navigation"] a[href="/about"] { order: 5; }
+  header nav[aria-label="Primary navigation"] a[href="/#contact"] { order: 6; }
+  header button[aria-controls="mobile-nav"] { display: none !important; }
+}

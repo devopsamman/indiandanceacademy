@@ -59,7 +59,8 @@ text, change it between the backticks (`` `like this` ``) and save.
 | Footer | `index-j8Eehyj1.js`, around line 19700–19820 |
 | Page titles and descriptions shown in Google | `index-j8Eehyj1.js`, around line 19850 onward |
 | Free trial, Studio Recording page text | `index-j8Eehyj1.js` (search for the text) |
-| Home page sections and the opening screen | `routes-DlEeOTwj.js` |
+| **Home page** (all sections, header, footer) | `index.html` in the main folder: plain HTML, edit the text directly. Design: `assets/home.css`. Menu, sound button and video strip: `assets/home.js`. |
+| Header on the other pages | `assets/site.css` (shows six links on one line from 1280px; menu button below) |
 | About page | `about-Ck7X2JWv.js` |
 | Education page | `education-CDxOgbzd.js` |
 | Instructor page | `guruji-Cm7cbbkq.js` |
@@ -95,6 +96,23 @@ ring from the button that reveals the website. The intro shows once per browser 
 
 The original 54-second file `introvideo.mp4` stays on your computer only; it isn't uploaded.
 To use a different clip, replace the two MP4 files and the poster, keeping the same names.
+
+## Home page
+
+The home page (`index.html`) is a hand-built page. It doesn't use the app code, so it loads
+fast and every word can be edited directly in the file. Sections, top to bottom: video
+intro, header, hero, the six-step journey (marked Sa, Re, Ga, Ma, Pa, Dha), courses, studio,
+singing preparation, community, showcase photos and performance videos, events, contact,
+footer. Photos keep temple-arch frames; colours are maroon, kohl, ivory and brass.
+
+## Sharing and search (SEO)
+
+Every page has its title, description and share tags. Shared links show `og-image.jpg`
+(1200×630, academy logo and name), so WhatsApp, Facebook and others show a picture,
+title and description. The share tags use the address `https://indiandanceacademy.vercel.app`.
+If you add your own domain, replace that address in all `.html` files.
+WhatsApp remembers a link's preview for a while after it's first shared, so changes can take
+time to appear there.
 
 ## Font
 
