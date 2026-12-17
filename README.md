@@ -82,17 +82,19 @@ page's `.html` files too.
 
 ## Intro screen
 
-The home page opens with a full-screen intro: the YouTube video `4n6EuVzjP00` plays muted
-and on loop as the background, with "Enter the Academy" as the only button. Visitors can't
-click the video, and YouTube's own buttons are never shown. The video's opening frame shows
-first; the video fades in once YouTube's buttons have hidden themselves, about 6 seconds
-after it starts, and the same happens each time it loops. Pressing "Enter the Academy"
-opens a gold ring from the button that reveals the website. The intro shows once per
-browser session.
+The home page opens with a full-screen intro: a 10-second loop of the Nataraja video plays
+muted and on repeat as the background, with "Enter the Academy" as the only button. There are
+no video controls, and visitors can't click the video. Pressing "Enter the Academy" opens a gold
+ring from the button that reveals the website. The intro shows once per browser session.
 
-It lives at the top of `index.html`: the style is in `<style id="yd-intro-style">`, and the
-markup and script are in `<div id="yd-intro">` right after `<body>`. To use another video,
-replace `4n6EuVzjP00` everywhere in `index.html`.
+- `media/intro-loop-1080.mp4`: Full HD (5.8 MB), used on tablets and computers.
+- `media/intro-loop-720.mp4`: 720p (2.5 MB), used on phones.
+- `media/intro-poster.jpg`: the first frame, shown while the video loads.
+- The style is in `<style id="yd-intro-style">` and the markup and script are in
+  `<div id="yd-intro">` at the top of `index.html`.
+
+The original 54-second file `introvideo.mp4` stays on your computer only; it isn't uploaded.
+To use a different clip, replace the two MP4 files and the poster, keeping the same names.
 
 ## Font
 
