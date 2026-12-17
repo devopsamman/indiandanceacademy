@@ -45,9 +45,10 @@
 #yd-intro{position:fixed;inset:0;z-index:2147482000;overflow:hidden;background:#120e09;color:#f7f1e3;font-family:"Josefin Sans",sans-serif}
 html:has(#yd-intro.is-open){overflow:hidden}
 body:has(> #yd-intro.is-open)>:not(#yd-intro):not(#whatsapp-widget){visibility:hidden}
-.yd-intro__media{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#120e09 url(/media/intro-poster.jpg) center/cover no-repeat}
-.yd-intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity .8s ease}
-#yd-intro.is-playing .yd-intro__video{opacity:1}
+.yd-intro__media{position:absolute;inset:0;overflow:hidden;pointer-events:none;background:#120e09}
+.yd-intro__video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.yd-intro__poster{position:absolute;inset:0;background:#120e09 url(/media/intro-poster.jpg) center/cover no-repeat;transition:opacity .8s ease}
+#yd-intro.is-playing .yd-intro__poster{opacity:0}
 .yd-intro__video::-webkit-media-controls,.yd-intro__video::-webkit-media-controls-start-playback-button{display:none!important;-webkit-appearance:none}
 .yd-intro__shade{position:absolute;inset:0;pointer-events:none;background:linear-gradient(0deg,rgba(18,14,9,.92) 0%,rgba(18,14,9,.5) 30%,rgba(18,14,9,0) 56%),linear-gradient(90deg,rgba(18,14,9,.8) 0%,rgba(18,14,9,.32) 34%,rgba(18,14,9,0) 58%),radial-gradient(ellipse at 50% 42%,rgba(18,14,9,0) 45%,rgba(18,14,9,.5) 100%)}
 .yd-intro__content{position:absolute;left:clamp(24px,6vw,104px);bottom:clamp(40px,10vh,112px);max-width:31rem}
@@ -79,12 +80,12 @@ body:has(> #yd-intro.is-open)>:not(#yd-intro):not(#whatsapp-widget){visibility:h
 .yd-intro__title{font-size:clamp(1.8rem,4.5vw,2.6rem)}
 .yd-intro__enter{margin-top:18px;min-height:48px}
 }
-@media (prefers-reduced-motion:reduce){.yd-intro__content>*{animation:none}.yd-intro__video{transition:none}}
+@media (prefers-reduced-motion:reduce){.yd-intro__content>*{animation:none}.yd-intro__poster{transition:none}}
 </style>
 </head>
 <body>
 <div id="yd-intro" class="is-open" role="dialog" aria-modal="true" aria-labelledby="yd-intro-title">
-<div class="yd-intro__media" aria-hidden="true"><video class="yd-intro__video" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" data-src-small="/media/intro-loop-720.mp4" data-src-large="/media/intro-loop-1080.mp4"></video></div>
+<div class="yd-intro__media" aria-hidden="true"><video class="yd-intro__video" muted loop playsinline preload="auto" disablepictureinpicture disableremoteplayback tabindex="-1" data-src-small="/media/intro-loop-720-v2.mp4" data-src-large="/media/intro-loop-1080-v2.mp4"></video><div class="yd-intro__poster"></div></div>
 <div class="yd-intro__shade" aria-hidden="true"></div>
 <div class="yd-intro__content">
 <img class="yd-intro__emblem" src="/assets/academy-emblem-DrnBnc0T.png" alt="" width="180" height="135">
@@ -100,12 +101,14 @@ var seen=false;try{seen=sessionStorage.getItem(KEY)==="true"}catch(e){}
 if(seen){intro.remove();return}
 var v=intro.querySelector(".yd-intro__video"),btn=intro.querySelector(".yd-intro__enter"),done=false;
 var reduce=window.matchMedia&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-if(!reduce){
-v.muted=true;v.defaultMuted=true;v.autoplay=true;
+v.muted=true;v.defaultMuted=true;v.autoplay=true;v.setAttribute("muted","");
 v.addEventListener("playing",function(){intro.classList.add("is-playing")});
+function tryPlay(){if(done||!v.paused)return;var p=v.play();if(p&&p.catch)p.catch(function(){})}
+v.addEventListener("canplay",tryPlay);
+["touchstart","pointerdown","keydown"].forEach(function(t){document.addEventListener(t,tryPlay,{passive:true,capture:true})});
+document.addEventListener("visibilitychange",function(){if(document.visibilityState==="visible")tryPlay()});
 v.src=window.innerWidth<768?v.getAttribute("data-src-small"):v.getAttribute("data-src-large");
-var p=v.play();if(p&&p.catch)p.catch(function(){});
-}
+tryPlay();
 function finish(){try{v.pause();v.removeAttribute("src");v.load()}catch(e){}intro.remove()}
 btn.addEventListener("click",function(){
 if(done)return;done=true;try{sessionStorage.setItem(KEY,"true")}catch(e){}

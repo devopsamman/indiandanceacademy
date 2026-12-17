@@ -88,8 +88,8 @@ muted and on repeat as the background, with "Enter the Academy" as the only butt
 no video controls, and visitors can't click the video. Pressing "Enter the Academy" opens a gold
 ring from the button that reveals the website. The intro shows once per browser session.
 
-- `media/intro-loop-1080.mp4`: Full HD (5.8 MB), used on tablets and computers.
-- `media/intro-loop-720.mp4`: 720p (2.5 MB), used on phones.
+- `media/intro-loop-1080-v2.mp4`: Full HD (5.8 MB), used on tablets and computers.
+- `media/intro-loop-720-v2.mp4`: 720p (2.5 MB), used on phones.
 - `media/intro-poster.jpg`: the first frame, shown while the video loads.
 - The style is in `<style id="yd-intro-style">` and the markup and script are in
   `<div id="yd-intro">` at the top of `index.html`.
