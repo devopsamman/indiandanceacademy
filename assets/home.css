@@ -76,14 +76,20 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 .brand img { width: auto; height: 42px; }
 .brand span { font-weight: 600; font-size: 0.92rem; line-height: 1.2; letter-spacing: 0.16em; text-transform: uppercase; }
 .brand small { display: block; font-weight: 400; letter-spacing: 0.08em; text-transform: none; font-size: 0.82rem; color: var(--brass-light); }
-.nav { display: flex; gap: clamp(16px, 1.8vw, 28px); }
+.nav { display: flex; gap: clamp(16px, 1.4vw, 20px); }
 .nav a { white-space: nowrap; padding: 8px 0 5px; border-bottom: 1.5px solid transparent; font-size: 0.97rem; text-decoration: none; opacity: 0.86; transition: opacity 0.2s, border-color 0.2s; }
 .nav a:hover { opacity: 1; border-color: var(--brass); }
 .site-header .btn { white-space: nowrap; min-height: 46px; padding: 0.85em 1.35em 0.62em; font-size: 0.93rem; }
 .menu-btn { display: none; align-items: center; gap: 10px; min-height: 46px; padding: 0 4px; background: none; border: 0; color: inherit; font: 600 0.95rem/1 "Josefin Sans", sans-serif; letter-spacing: 0.06em; cursor: pointer; }
 .menu-btn__icon { display: grid; gap: 5px; }
 .menu-btn__icon i { display: block; width: 24px; height: 1.5px; background: currentColor; }
-@media (max-width: 1180px) { .nav { display: none; } .menu-btn { display: inline-flex; } }
+@media (max-width: 1279px) { .nav { display: none; } .menu-btn { display: inline-flex; } }
+@media (min-width: 720px) { .brand span { white-space: nowrap; } }
+@media (max-width: 719px) { .site-header .brand small { display: none; } }
+/* Phones: keep the academy name on two lines beside the menu button */
+@media (max-width: 599px) { .site-header .btn { display: none; } .site-header .brand span, .menu .brand span { font-size: 0.85rem; letter-spacing: 0.08em; } }
+@media (max-width: 374px) { .site-header .brand span, .menu .brand span { font-size: 0.8rem; letter-spacing: 0.05em; } }
+@media (max-width: 359px) { .menu-btn { justify-content: center; gap: 0; min-width: 44px; font-size: 0; } }
 @media (max-width: 560px) { .site-header .btn { display: none; } .brand small { display: none; } .site-header__bar { height: 76px; } }
 
 /* Full-screen menu */

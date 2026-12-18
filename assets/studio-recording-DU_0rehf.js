@@ -49,7 +49,7 @@ function g() {
                   (0, m.jsxs)(`h1`, {
                     className: `max-w-2xl font-display text-6xl leading-none md:text-8xl`,
                     children: [
-                      `Indian Music `,
+                      `YD Indian Music `,
                       (0, m.jsx)(`em`, {
                         className: `text-gold`,
                         children: `Studio`,

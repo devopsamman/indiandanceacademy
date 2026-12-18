@@ -110,7 +110,7 @@ function f() {
                   }),
                   (0, c.jsx)(`p`, {
                     className: `mt-6 max-w-2xl text-base leading-7 text-ivory/80 md:text-lg`,
-                    children: `Indian Music Academy is a place where music, creativity, discipline, and self-expression come together. We aim to help learners discover their potential, develop their skills, and build a meaningful connection with the art they love.`,
+                    children: `YD Indian Music Academy is a place where music, creativity, discipline, and self-expression come together. We aim to help learners discover their potential, develop their skills, and build a meaningful connection with the art they love.`,
                   }),
                 ],
               }),
@@ -132,7 +132,7 @@ function f() {
                       className: `mt-6 space-y-4 text-base leading-7 text-ink/80`,
                       children: [
                         (0, c.jsx)(`p`, {
-                          children: `Indian Music Academy was established with a vision to bring the beauty of Indian music and performing arts closer to learners. We believe that music is more than a skill—it is a form of expression, a connection to our cultural heritage, and a lifelong journey of learning.`,
+                          children: `YD Indian Music Academy was established with a vision to bring the beauty of Indian music and performing arts closer to learners. We believe that music is more than a skill—it is a form of expression, a connection to our cultural heritage, and a lifelong journey of learning.`,
                         }),
                         (0, c.jsx)(`p`, {
                           children: `Our goal is to provide learners with a supportive environment where they can explore their interests, develop their abilities, and grow through consistent practice and guidance.`,
@@ -366,7 +366,7 @@ function f() {
                 }),
                 (0, c.jsx)(`p`, {
                   className: `mt-6 text-base leading-7 text-ink/80`,
-                  children: `Whether you are beginning for the first time or continuing your artistic journey, Indian Music Academy welcomes you to explore the possibilities of learning and expression.`,
+                  children: `Whether you are beginning for the first time or continuing your artistic journey, YD Indian Music Academy welcomes you to explore the possibilities of learning and expression.`,
                 }),
                 (0, c.jsxs)(`div`, {
                   className: `mt-8 flex flex-wrap gap-3`,

@@ -20,3 +20,7 @@ header a[href="/free-trial"].bg-gold {
   header nav[aria-label="Primary navigation"] a[href="/#contact"] { order: 6; }
   header button[aria-controls="mobile-nav"] { display: none !important; }
 }
+/* Small phones: keep the academy name on two lines */
+@media (max-width: 359px) {
+  header a[aria-label="YD Indian Music Academy home"] span { font-size: 0.95rem; letter-spacing: 0.06em; }
+}

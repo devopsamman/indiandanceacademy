@@ -551,7 +551,7 @@ function ue() {
             }),
             (0, B.jsx)(`p`, {
               className: `mb-5 text-sm font-semibold uppercase text-hero-maroon`,
-              children: `Indian Music Academy`,
+              children: `YD Indian Music Academy`,
             }),
             (0, B.jsxs)(`h1`, {
               className: `home-hero-title text-balance font-display font-semibold`,

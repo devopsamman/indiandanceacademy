@@ -19398,7 +19398,7 @@ function Ns({ compact: e = !1 }) {
       }),
       (0, P.jsx)(`span`, {
         className: `font-display text-lg font-semibold uppercase leading-tight tracking-[.12em] text-ivory sm:text-xl`,
-        children: `Indian Music Academy`,
+        children: `YD Indian Music Academy`,
       }),
     ],
   });
@@ -19750,14 +19750,14 @@ var Bs = ge(`/feedback`)({
   Us = ge(`/studio-recording`)({
     head: () => ({
       meta: [
-        { title: `Indian Music Studio — YD Indian Music Academy` },
+        { title: `YD Indian Music Studio — YD Indian Music Academy` },
         {
           name: `description`,
           content: `Contact YD Indian Music Academy to inquire about recording your songs. Call, WhatsApp or open a prefilled Gmail inquiry.`,
         },
         {
           property: `og:title`,
-          content: `Indian Music Studio — YD Indian Music Academy`,
+          content: `YD Indian Music Studio — YD Indian Music Academy`,
         },
         {
           property: `og:description`,
