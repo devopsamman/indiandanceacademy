@@ -681,7 +681,7 @@
     },
     {
       "source": "/enquire",
-      "destination": "/enquire/index.html"
+      "destination": "/enquire/all-courses.html"
     },
     {
       "source": "/feedback",
@@ -689,7 +689,7 @@
     },
     {
       "source": "/free-trial",
-      "destination": "/free-trial/index.html"
+      "destination": "/free-trial/all-courses.html"
     },
     {
       "source": "/guruji",

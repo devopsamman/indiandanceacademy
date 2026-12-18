@@ -41,9 +41,12 @@ class Handler(http.server.SimpleHTTPRequestHandler):
             variant = os.path.join(full, variant_name(parts.query))
             if os.path.isfile(variant):
                 return variant
-        page = os.path.join(full, "index.html")
-        if os.path.isfile(page):
-            return page
+        # /enquire and /free-trial keep their general page in all-courses.html, not
+        # index.html: Vercel would serve index.html before it checks the course rules.
+        for name in ("index.html", "all-courses.html"):
+            page = os.path.join(full, name)
+            if os.path.isfile(page):
+                return page
         return None
 
     def send_file(self, full, status=200, head=False):

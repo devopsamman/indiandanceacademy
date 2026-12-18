@@ -28,6 +28,7 @@ Don't double-click the `.html` files. The site only works when `serve.py` (or Ve
 | `media/` | Photos, videos, the logo and the ambience sound. |
 | `og-image.jpg` | The picture shown when the site is shared on WhatsApp, Facebook, etc. |
 | `enquire/category-dance__course-kathak.html` and similar | One saved copy for each course link (`/enquire?category=Dance&course=Kathak`), also in `free-trial/`. |
+| `enquire/all-courses.html`, `free-trial/all-courses.html` | The general pages for `/enquire` and `/free-trial`. Do not rename them to `index.html`: Vercel would then show them for every course link. |
 | `vercel.json` | Settings for hosting on Vercel. |
 | `serve.py` | Small local web server that runs the site on your computer. |
 | `.gitignore`, `.vercelignore` | Keep `backup/` off GitHub, and `README.md` and `serve.py` off the live site. |
