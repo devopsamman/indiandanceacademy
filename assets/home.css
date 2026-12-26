@@ -275,3 +275,10 @@ h1, h2, h3, p, ul, ol, dl, dd, figure { margin: 0; }
 .sound-toggle .is-on { display: none; }
 .sound-toggle[aria-pressed="true"] .is-on { display: block; }
 .sound-toggle[aria-pressed="true"] .is-off { display: none; }
+
+/* Photos added from the admin panel (assets/site-live.js) */
+.gallery:has(+ .gallery-more) { margin-bottom: 16px; }
+.gallery-more { columns: 3 240px; column-gap: 16px; margin-bottom: clamp(64px, 8vw, 110px); }
+.gallery-more figure { break-inside: avoid; margin: 0 0 16px; }
+.gallery-more img { width: 100%; height: auto; border-radius: 18px; }
+.gallery-more figcaption { padding-top: 8px; font-size: 0.95rem; color: rgba(246, 239, 224, 0.74); }

@@ -3,3 +3,5 @@ backup/
 __pycache__/
 .vercel/
 introvideo.mp4
+node_modules/
+.data/

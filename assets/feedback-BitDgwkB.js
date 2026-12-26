@@ -78,17 +78,32 @@ function O() {
       return;
     }
     k({});
-    let t = [
-      `Feedback for YD Indian Music Academy`,
-      `Rating: ${r.data.rating} out of 5 stars`,
-      r.data.name ? `Name: ${r.data.name}` : ``,
-      r.data.category ? `Course / category: ${r.data.category}` : ``,
-      `Feedback: ${r.data.message}`,
-    ]
-      .filter(Boolean)
-      .join(`\n`);
-    window.open(wa(t), `_blank`, `noopener,noreferrer`);
-    y(!0);
+    // Saved in the admin panel's Enquiries (CRM); WhatsApp is no longer used for the form.
+    _(!0);
+    fetch(`/api/leads`, {
+      method: `POST`,
+      headers: { "content-type": `application/json` },
+      body: JSON.stringify({
+        type: `feedback`,
+        name: r.data.name,
+        rating: r.data.rating,
+        category: r.data.category,
+        message: r.data.message,
+        page: location.pathname,
+      }),
+    })
+      .then((t) => {
+        if (!t.ok) throw Error(String(t.status));
+        y(!0);
+      })
+      .catch((t) => {
+        j(
+          t.message === `429`
+            ? `Too many messages from this device. Please wait a few minutes and try again.`
+            : `Sorry, your feedback could not be sent. Please check your internet connection and try again.`,
+        );
+      })
+      .finally(() => _(!1));
   }
   let N = `mt-2 w-full rounded-sm border border-input bg-background px-4 py-3 text-foreground`;
   return (0, D.jsxs)(D.Fragment, {
@@ -141,7 +156,7 @@ function O() {
                         }),
                         (0, D.jsx)(`p`, {
                           className: `mt-4 leading-7 text-muted-foreground`,
-                          children: `WhatsApp has opened with your feedback. Press Send in WhatsApp so it reaches the academy.`,
+                          children: `Your feedback has reached the academy. Thank you for helping us grow.`,
                         }),
                         (0, D.jsx)(g, {
                           className: `mt-6`,
@@ -336,7 +351,7 @@ function O() {
                               }),
                             (0, D.jsx)(`p`, {
                               className: `mt-2 text-sm text-muted-foreground`,
-                              children: `Pressing the button below opens WhatsApp with your feedback, ready to send to the academy.`,
+                              children: `Your feedback goes straight to the academy team.`,
                             }),
                           ],
                         }),
@@ -353,7 +368,7 @@ function O() {
                           className: `min-h-12`,
                           children: [
                             (0, D.jsx)(C, { "aria-hidden": `true` }),
-                            `Send on WhatsApp`,
+                            l ? `Sending…` : `Send feedback`,
                           ],
                         }),
                       ],

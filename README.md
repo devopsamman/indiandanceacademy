@@ -129,17 +129,54 @@ A green WhatsApp button sits in the bottom-right corner of every page, and opens
 with +91 93544 39057 (`https://wa.me/919354439057`). It is added at the end of each `.html`
 page (`<a id="whatsapp-widget" …>`), with its style in `<style id="whatsapp-widget-style">`
 in the page's `<head>`. That style also moves the sound button to the left of the WhatsApp
-button. To change the number, replace `919354439057` in the widget link on every page.
+button. To change the number, use **Contact & logo** in the admin panel (below).
 
 ## How the forms work
 
-There is no sign-in and no database. Both forms check what the visitor typed, then open
-WhatsApp with a ready-made message to the academy (9354439057). The visitor presses Send in
-WhatsApp. On a phone this opens the WhatsApp app; on a computer it opens WhatsApp Web or the
-desktop app.
+Both forms check what the visitor typed, then send it to `/api/leads`. It appears in the
+admin panel under **Enquiries**. Nothing is sent by WhatsApp any more: the WhatsApp buttons
+only open a chat.
 
 - **Free trial form:** student name, contact, email (optional), course and message.
 - **Feedback form:** star rating, name (optional), course or category (optional) and feedback.
+
+## Admin panel
+
+Open `/admin` (for example `https://indiandanceacademy.vercel.app/admin`) and sign in with
+the admin password.
+
+- **Enquiries:** every free trial request and feedback. Give each one a status (New,
+  Contacted, Trial booked, Enrolled, Closed), add notes, call or WhatsApp the person, search,
+  and download the list for Excel.
+- **Photos & videos:** uploads appear on the home page in "Let the music be heard": photos
+  under the gallery, videos first under Performances. Add captions, change the order or
+  remove them. Photos are made smaller before upload; videos up to 300 MB (MP4 is safest).
+- **Contact & logo:** the two WhatsApp numbers, the two mobiles, the telephone, the email
+  and the logo. They change on every page within about a minute.
+- **Events:** the list under "Music grows when it is shared" on the home page. While it is
+  empty, the site shows its standard list.
+
+How it works:
+
+| Part | What it does |
+| --- | --- |
+| `admin/` | The admin panel page. `admin/vendor/blob-client.js` is the upload code, built from `tools/`. |
+| `api/` | Small server functions on Vercel: `site.js` (public details for the site), `leads.js` (forms), `admin.js` (everything the panel does), `upload.js` (file uploads). Shared code is in `api/_lib/`. |
+| `assets/site-live.js` | Added to every page. It reads `/api/site` and puts the admin's numbers, logo, uploads and events on the page. With no changes in the admin panel it changes nothing. |
+| `package.json` | The two storage packages the server functions use. |
+
+**Setting it up in Vercel (once).** In the `indiandanceacademy` project:
+
+1. **Storage → Create → Upstash for Redis** (free plan), and connect it to the project. This
+   keeps enquiries, settings, the media list and events.
+2. **Storage → Create → Blob** (public), and connect it to the project. This keeps uploaded
+   photos, videos and logos.
+3. **Settings → Environment Variables:** add `ADMIN_PASSWORD` (at least 8 characters).
+4. Redeploy (Deployments → … → Redeploy) so the functions pick these up.
+
+**Testing on this computer:** `npm install`, then
+`ADMIN_PASSWORD=yourtestpassword node dev-server.mjs` and open
+`http://127.0.0.1:8080/admin`. Test data is kept in `.data/` and never touches the live site.
 
 ## Putting it live with Vercel
 
@@ -147,11 +184,13 @@ desktop app.
    `devopsamman/indiandanceacademy`.
 2. Leave the settings as they are: framework preset **Other**, no build command, root
    directory `./`.
+   Then set up storage and the admin password (see **Admin panel** above).
 3. Press **Deploy**.
 
 `vercel.json` already handles the page addresses and the course links. Every page, link and
 button works there, along with the menus, the videos, photos and sound, the call, email and
-WhatsApp buttons, and both forms. The only outside service the site uses is Google Fonts.
+WhatsApp buttons, and both forms. Outside services: Google Fonts, plus Upstash Redis and Vercel
+Blob for the admin panel.
 
 **To update the live site later:** edit the files, then commit and push to GitHub. Vercel
 publishes every push to the `main` branch automatically.

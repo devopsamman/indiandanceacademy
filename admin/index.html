@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin — YD Indian Music Academy</title>
+<link rel="icon" href="/favicon.png" type="image/png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&amp;display=swap">
+<link rel="stylesheet" href="/admin/admin.css">
+<script src="/admin/admin.js" defer></script>
+</head>
+<body>
+
+<div id="login" class="login" hidden>
+  <form class="login__card" id="login-form" novalidate>
+    <img src="/assets/academy-emblem-DrnBnc0T.png" alt="" width="180" height="135" class="login__logo">
+    <h1>Admin</h1>
+    <p class="muted">YD Indian Music Academy</p>
+    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <p class="error" id="login-error" role="alert" hidden></p>
+    <button class="btn btn--primary" type="submit">Sign in</button>
+  </form>
+</div>
+
+<div id="app" hidden>
+  <header class="top">
+    <div class="wrap top__bar">
+      <a class="top__brand" href="/" target="_blank" rel="noopener"><img src="/assets/academy-emblem-DrnBnc0T.png" alt="" width="180" height="135"><span>YD Admin</span></a>
+      <a class="top__link" href="/" target="_blank" rel="noopener">View website</a>
+      <button class="top__link" type="button" id="logout">Sign out</button>
+    </div>
+    <nav class="wrap tabs" aria-label="Admin sections">
+      <button type="button" data-tab="leads" aria-current="page">Enquiries <span class="badge" id="new-count" hidden></span></button>
+      <button type="button" data-tab="media">Photos &amp; videos</button>
+      <button type="button" data-tab="settings">Contact &amp; logo</button>
+      <button type="button" data-tab="events">Events</button>
+    </nav>
+  </header>
+
+  <p class="wrap setup" id="setup-note" hidden></p>
+
+  <main class="wrap">
+    <section id="tab-leads" class="tab">
+      <div class="head">
+        <div><h2>Enquiries</h2><p class="muted">Free trial requests and feedback sent from the website forms.</p></div>
+        <div class="head__actions"><button class="btn" type="button" id="leads-refresh">Refresh</button><button class="btn" type="button" id="leads-export">Download for Excel</button></div>
+      </div>
+      <div class="chips" id="status-chips" role="group" aria-label="Filter by status"></div>
+      <div class="toolbar">
+        <input type="search" id="leads-search" placeholder="Search name, phone, course or message" aria-label="Search enquiries">
+        <select id="leads-type" aria-label="Type of enquiry"><option value="">All types</option><option value="trial">Free trial</option><option value="feedback">Feedback</option></select>
+      </div>
+      <ul class="leads" id="leads-list"></ul>
+      <p class="empty muted" id="leads-empty" hidden>No enquiries here yet.</p>
+    </section>
+
+    <section id="tab-media" class="tab" hidden>
+      <div class="head"><div><h2>Photos &amp; videos</h2><p class="muted">New uploads appear on the home page in “Let the music be heard”: photos in the gallery, videos under Performances. Newest first; use the arrows to change the order.</p></div></div>
+      <label class="drop" id="drop">
+        <input type="file" id="media-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
+        <strong>Add photos or videos</strong>
+        <span class="muted">Tap to choose files, or drag them here. Photos: JPG or PNG. Videos: MP4 works on every phone.</span>
+      </label>
+      <ul class="uploads" id="uploads"></ul>
+      <ul class="media" id="media-list"></ul>
+      <p class="empty muted" id="media-empty" hidden>No uploads yet. The website keeps showing its own photos and videos.</p>
+    </section>
+
+    <section id="tab-settings" class="tab" hidden>
+      <div class="head"><div><h2>Contact details &amp; logo</h2><p class="muted">Changes show on every page of the website within about a minute.</p></div></div>
+      <form id="settings-form" class="card form" novalidate>
+        <fieldset>
+          <legend>WhatsApp</legend>
+          <label>Main WhatsApp number<input name="whatsapp" inputmode="tel" required placeholder="10-digit mobile number"></label>
+          <label>Second WhatsApp number <span class="muted">(optional)</span><input name="whatsapp2" inputmode="tel"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Phone &amp; email</legend>
+          <label>Main mobile (for calls)<input name="mobile" inputmode="tel" required></label>
+          <label>Second mobile <span class="muted">(optional)</span><input name="mobile2" inputmode="tel"></label>
+          <label>Telephone <span class="muted">(optional)</span><input name="landline" inputmode="tel" placeholder="011-45535610"></label>
+          <label>Email <span class="muted">(optional)</span><input name="email" type="email" inputmode="email"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Logo</legend>
+          <div class="logo-row">
+            <div class="logo-preview"><img id="logo-preview" src="/assets/academy-emblem-DrnBnc0T.png" alt="Current logo"></div>
+            <div class="logo-actions">
+              <label class="btn">Upload new logo<input type="file" id="logo-input" accept="image/png,image/jpeg,image/webp" hidden></label>
+              <button class="btn btn--quiet" type="button" id="logo-reset">Use original logo</button>
+              <p class="muted small">PNG with a transparent background looks best. It replaces the logo in the header, menu, footer and browser tab.</p>
+            </div>
+          </div>
+        </fieldset>
+        <p class="error" id="settings-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Save changes</button>
+      </form>
+    </section>
+
+    <section id="tab-events" class="tab" hidden>
+      <div class="head"><div><h2>Events</h2><p class="muted">Shown on the home page under “Music grows when it is shared”. While this list is empty, the website shows its standard list.</p></div></div>
+      <ul class="events" id="events-list"></ul>
+      <div class="row-actions"><button class="btn" type="button" id="event-add">Add event</button><button class="btn btn--primary" type="button" id="events-save">Save events</button></div>
+    </section>
+  </main>
+</div>
+
+<div class="toast" id="toast" role="status" aria-live="polite" hidden></div>
+</body>
+</html>
