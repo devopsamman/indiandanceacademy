@@ -108,8 +108,31 @@ var f = t(`music-2`, [
     content_type: `image/jpeg`,
     created_at: `2026-10-24T09:31:19Z`,
   },
+  // Newest video and photos first
+  NV = {
+    asset_id: `new-video`,
+    video: `/media/guruji-video-suman-kumar.mp4`,
+    url: `/media/guruji-video-suman-kumar-poster.jpg`,
+    alt: `Video at YD Indian Music Academy`,
+    width: 360,
+    height: 640,
+  },
+  N0 = {
+    asset_id: `new-0`,
+    url: `/media/guruji-gallery-guests.jpeg`,
+    alt: `Our instructor Suman Kumar (right) with guests`,
+    width: 1200,
+    height: 900,
+  },
+  N1 = {
+    asset_id: `new-1`,
+    url: `/media/guruji-gallery-award.jpeg`,
+    alt: `Our instructor Suman Kumar being honoured at a Chandigarh Chhaya School of Art event`,
+    width: 900,
+    height: 1200,
+  },
   S = e(),
-  C = [h, g, _, v, y, b, x],
+  C = [NV, N0, N1, h, g, _, v, y, b, x],
   w = [
     { icon: n, title: `Sangeet Parveen`, copy: `PSI Examiner` },
     { icon: f, title: `Ex T-Series`, copy: `Music Arranger & Composer` },
@@ -204,9 +227,23 @@ function T() {
                       `figure`,
                       {
                         className: `mb-5 break-inside-avoid overflow-hidden rounded-md border border-border bg-card shadow-soft transition duration-300 hover:-translate-y-1 hover:shadow-lift`,
-                        children: (0, S.jsx)(`img`, {
+                        children: e.video
+                          ? (0, S.jsx)(`video`, {
+                              src: e.video,
+                              poster: e.url,
+                              "aria-label": e.alt,
+                              width: e.width,
+                              height: e.height,
+                              controls: !0,
+                              playsInline: !0,
+                              preload: `none`,
+                              className: `block h-auto w-full bg-black`,
+                            })
+                          : (0, S.jsx)(`img`, {
                           src: e.url,
-                          alt: `Our instructor Suman Kumar — academy photo ${t + 1}`,
+                          alt: e.alt ?? `Our instructor Suman Kumar — academy photo ${t + 1}`,
+                          width: e.width,
+                          height: e.height,
                           loading: `lazy`,
                           className: `block h-auto w-full`,
                         }),
