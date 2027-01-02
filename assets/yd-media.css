@@ -1,0 +1,20 @@
+/* Photos, videos and links added from the admin panel (built by assets/site-live.js on every page) */
+.yd-media { columns: 3 240px; column-gap: 16px; margin-top: clamp(40px, 5vw, 64px); grid-column: 1 / -1; }
+.yd-media figure { break-inside: avoid; margin: 0 0 20px; }
+.yd-media img, .yd-media video, .yd-media iframe,
+.yd-media__item video, .yd-media__item iframe { display: block; width: 100%; height: auto; border: 0; }
+.yd-media img, .yd-media video, .yd-media iframe { border-radius: 14px; }
+.yd-media video, .yd-media__item video, .yd-media iframe, .yd-media__item iframe { background: #000; }
+.yd-media figcaption { padding-top: 10px; font-size: 0.95rem; line-height: 1.4; opacity: 0.8; }
+
+/* Our Instructor: the items join the page's own gallery */
+.yd-media__item figcaption { padding: 12px 14px 10px; font-size: 0.95rem; line-height: 1.4; }
+
+/* Home page: under the photo gallery, and in the Performances row */
+.gallery:has(+ .yd-media--showcase) { margin-bottom: 16px; }
+.yd-media--showcase { margin-top: 0; margin-bottom: clamp(64px, 8vw, 110px); }
+.reel iframe { display: block; width: 100%; height: calc(100% - 34px); border: 0; border-radius: 14px; background: #000; }
+/* Facebook's player shrinks in frames narrower than 220px */
+.reel figure.is-link { min-width: 232px; }
+.reel figure.is-instagram { width: min(86vw, 300px); height: auto; aspect-ratio: auto; }
+@media (max-width: 900px) { .reel iframe { height: auto; } }

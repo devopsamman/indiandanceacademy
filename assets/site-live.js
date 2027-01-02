@@ -4,7 +4,7 @@
   "use strict";
   var ORIG = { whatsapp: "9354439057", whatsapp2: "9217141257", mobile: "9354439057", mobile2: "9217141257", landline: "011-45535610", email: "sursadhna9310@gmail.com" };
   var ORIG_LOGO = "/assets/academy-emblem-DrnBnc0T.png";
-  var CACHE_KEY = "yd-site-v1";
+  var CACHE_KEY = "yd-site-v2";
   var OPTIONAL = { whatsapp2: 1, mobile2: 1, landline: 1, email: 1 };
   var started = Date.now();
   // Pages built with React must finish starting up before their text is changed, or React rebuilds the page.
@@ -108,7 +108,7 @@
     if (pending.size) setTimeout(retryPending, 200);
   }
 
-  // ---- Home page: uploaded photos and videos, and events ----
+  // ---- Uploaded photos, videos and links, in the part of the website the admin chose ----
   function make(tag, cls, text) {
     var e = document.createElement(tag);
     if (cls) e.className = cls;
@@ -116,47 +116,150 @@
     return e;
   }
 
-  function renderMedia(media) {
-    document.querySelectorAll("[data-yd-live]").forEach(function (e) { e.remove(); });
+  // Where each place is on its page (same ids as PLACES in yd-supabase.js).
+  // at: the element the block goes into, or after when "after" is set. first: single items go before the page's own photos.
+  var MOUNTS = {
+    "home-courses": { at: "#courses .course-grid", after: true },
+    "home-community": { at: "#community", wrap: true },
+    "home-events": { at: "#events > .wrap" },
+    "instructor-gallery": { path: "/guruji", at: "main section .columns-1", first: true },
+    "about-story": { path: "/about", at: "main > section:nth-of-type(2) > .section-shell" },
+    "education-certificates": { path: "/education", at: "#certification > .section-shell" },
+    "studio": { path: "/studio-recording", at: "main > section:nth-of-type(2) > .section-shell" },
+  };
+
+  function isTall(m) { return !(m.width && m.height && m.width > m.height); }
+  function isInstagram(m) { return m.kind === "link" && m.link.indexOf("https://www.instagram.com/") === 0; }
+
+  function player(m) {
+    var ratio = m.width && m.height ? m.width + " / " + m.height : "9 / 16";
+    var e;
+    if (m.kind === "photo") {
+      e = make("img");
+      e.alt = m.caption || "Photo from YD Indian Music Academy";
+      e.loading = "lazy";
+      e.decoding = "async";
+      if (m.width && m.height) { e.width = m.width; e.height = m.height; }
+      e.src = m.url;
+    } else if (m.kind === "video") {
+      e = make("video");
+      e.controls = true;
+      e.playsInline = true;
+      e.setAttribute("playsinline", "");
+      e.setAttribute("aria-label", m.caption || "Video from YD Indian Music Academy");
+      e.style.aspectRatio = ratio;
+      if (m.poster) { e.poster = m.poster; e.preload = "none"; e.src = m.url; }
+      else { e.preload = "metadata"; e.src = m.url + "#t=0.1"; }
+    } else {
+      e = make("iframe");
+      e.title = m.caption || "Video from YD Indian Music Academy";
+      e.loading = "lazy";
+      e.allow = "autoplay; encrypted-media; picture-in-picture; fullscreen";
+      e.allowFullscreen = true;
+      e.style.aspectRatio = isInstagram(m) ? "300 / 583" : ratio;
+      e.src = m.url;
+    }
+    return e;
+  }
+
+  // Instagram tells us how tall its card is.
+  window.addEventListener("message", function (ev) {
+    if (ev.origin !== "https://www.instagram.com") return;
+    var d = ev.data;
+    try { if (typeof d === "string") d = JSON.parse(d); } catch (e) { return; }
+    var h = d && d.type === "MEASURE" && d.details && Number(d.details.height);
+    if (!(h > 100 && h < 3000)) return;
+    document.querySelectorAll("[data-yd-live] iframe").forEach(function (f) {
+      if (f.contentWindow === ev.source) { f.style.aspectRatio = "auto"; f.style.height = Math.ceil(h) + "px"; }
+    });
+  });
+
+  function figure(m, cls) {
+    var fig = make("figure", cls);
+    fig.setAttribute("data-yd-live", "");
+    fig.append(player(m));
+    if (m.caption) fig.append(make("figcaption", "", m.caption));
+    return fig;
+  }
+  function block(items, cls) {
+    var box = make("div", cls || "yd-media");
+    box.setAttribute("data-yd-live", "");
+    items.forEach(function (m) { box.append(figure(m)); });
+    return box;
+  }
+
+  var stylesAdded = false;
+  function addStyles() {
+    if (stylesAdded) return;
+    stylesAdded = true;
+    var l = make("link");
+    l.rel = "stylesheet";
+    l.href = "/assets/yd-media.css";
+    document.head.append(l);
+  }
+
+  // What is already on the page, so nothing is rebuilt (and no playing video stops) unless it changed.
+  var placed = new WeakMap();
+  function isNew(target, id, items) {
+    var now = id + JSON.stringify(items);
+    if ((placed.get(target) || id + "[]") === now) return false;
+    placed.set(target, now);
+    if (items.length) addStyles();
+    return true;
+  }
+
+  function renderShowcase(items) {
     var gallery = document.querySelector("#performances .gallery");
     var reel = document.querySelector("#performances .reel");
-    if (!gallery || !reel) return;
-    var photos = media.filter(function (m) { return m.kind === "photo"; });
-    var videos = media.filter(function (m) { return m.kind === "video"; });
-    if (photos.length) {
-      var box = make("div", "gallery-more");
-      box.setAttribute("data-yd-live", "");
-      photos.forEach(function (m) {
-        var fig = make("figure");
-        var img = make("img");
-        img.src = m.url;
-        img.alt = m.caption || "Photo from YD Indian Music Academy";
-        img.loading = "lazy";
-        img.decoding = "async";
-        if (m.width && m.height) { img.width = m.width; img.height = m.height; }
-        fig.append(img);
-        if (m.caption) fig.append(make("figcaption", "", m.caption));
-        box.append(fig);
-      });
-      gallery.after(box);
-    }
+    if (!gallery || !reel || !isNew(reel, "home-showcase", items)) return;
+    document.querySelectorAll("#performances [data-yd-live]").forEach(function (e) { e.remove(); });
+    var photos = items.filter(function (m) { return m.kind === "photo"; });
+    var videos = items.filter(function (m) { return m.kind !== "photo"; });
+    if (photos.length) gallery.after(block(photos, "yd-media yd-media--showcase"));
     var first = reel.firstElementChild;
     videos.forEach(function (m) {
-      var landscape = m.width && m.height && m.width > m.height;
-      var fig = make("figure", landscape ? "is-landscape" : "is-portrait");
-      fig.setAttribute("data-yd-live", "");
+      var fig = figure(m, isInstagram(m) ? "is-instagram" : isTall(m) ? "is-portrait" : "is-landscape");
+      if (m.kind === "link") fig.classList.add("is-link");
       fig.style.setProperty("--ar", m.width && m.height ? m.width + " / " + m.height : "9 / 16");
-      var v = make("video");
-      v.controls = true;
-      v.playsInline = true;
-      v.setAttribute("playsinline", "");
-      if (m.poster) { v.poster = m.poster; v.preload = "none"; v.src = m.url; }
-      else { v.preload = "metadata"; v.src = m.url + "#t=0.1"; }
-      fig.append(v, make("figcaption", "", m.caption || "New video"));
+      if (!m.caption) fig.append(make("figcaption", "", "New video"));
       reel.insertBefore(fig, first);
     });
     // The row stays snapped to the video it showed before; move it back to the start so new videos are seen first.
     if (videos.length) requestAnimationFrame(function () { reel.scrollLeft = 0; });
+  }
+
+  var mediaTimer = 0;
+  function renderMedia() {
+    if (!data) return;
+    var media = data.media || [];
+    var here = location.pathname.replace(/\/(index\.html)?$/, "") || "/";
+    var wait = false;
+    var of = function (id) { return media.filter(function (m) { return (m.place || "home-showcase") === id; }); };
+    renderShowcase(of("home-showcase"));
+    Object.keys(MOUNTS).forEach(function (id) {
+      var at = MOUNTS[id];
+      if (at.path && at.path !== here) return;
+      var target = document.querySelector(at.at);
+      if (!target) return;
+      if (!hydrated(target)) { wait = true; return; }
+      var items = of(id);
+      if (!isNew(target, id, items)) return;
+      var old = at.after ? target.nextElementSibling : null;
+      if (at.after) { if (old && old.hasAttribute("data-yd-live")) old.remove(); }
+      else Array.from(target.children).forEach(function (c) { if (c.hasAttribute("data-yd-live")) c.remove(); });
+      if (!items.length) return;
+      if (at.first) {
+        var model = target.querySelector("figure");
+        target.prepend.apply(target, items.map(function (m) { return figure(m, "yd-media__item " + (model ? model.className : "")); }));
+      } else {
+        var box = block(items);
+        if (at.wrap) box.classList.add("wrap");
+        if (at.after) target.after(box);
+        else target.append(box);
+      }
+    });
+    clearTimeout(mediaTimer);
+    if (wait) mediaTimer = setTimeout(renderMedia, 200);
   }
 
   var origEvents = null;
@@ -176,11 +279,10 @@
     });
   }
 
-  // Only one performance video plays at a time
+  // Only one video plays at a time
   document.addEventListener("play", function (e) {
-    var reel = e.target.closest && e.target.closest(".reel");
-    if (!reel) return;
-    reel.querySelectorAll("video").forEach(function (v) { if (v !== e.target) v.pause(); });
+    if (!e.target.closest || !e.target.closest(".reel, [data-yd-live]")) return;
+    document.querySelectorAll(".reel video, [data-yd-live] video").forEach(function (v) { if (v !== e.target) v.pause(); });
   }, true);
 
   var lastJson = "";
@@ -191,7 +293,7 @@
     data = d;
     patch(document.body);
     patchIcons(d.settings || {});
-    renderMedia(d.media || []);
+    renderMedia();
     renderEvents(d.events || []);
     retryPending();
   }
@@ -207,7 +309,9 @@
       scheduled = false;
       var nodes = queued;
       queued = [];
-      nodes.forEach(function (n) { if (n.isConnected && !n.hasAttribute("data-yd-live")) patch(n); });
+      nodes = nodes.filter(function (n) { return n.isConnected && !n.closest("[data-yd-live]"); });
+      nodes.forEach(patch);
+      if (nodes.length) renderMedia(); // another page may have opened without a full reload
       retryPending();
     });
   }).observe(document.body, { childList: true, subtree: true });

@@ -56,15 +56,32 @@
     </section>
 
     <section id="tab-media" class="tab" hidden>
-      <div class="head"><div><h2>Photos &amp; videos</h2><p class="muted">New uploads appear on the home page in “Let the music be heard”: photos in the gallery, videos under Performances. Newest first; use the arrows to change the order.</p></div></div>
-      <label class="drop" id="drop">
-        <input type="file" id="media-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
-        <strong>Add photos or videos</strong>
-        <span class="muted">Tap to choose files, or drag them here. Photos: JPG or PNG. Videos: up to 50 MB; MP4 works on every phone.</span>
-      </label>
-      <ul class="uploads" id="uploads"></ul>
-      <ul class="media" id="media-list"></ul>
-      <p class="empty muted" id="media-empty" hidden>No uploads yet. The website keeps showing its own photos and videos.</p>
+      <div class="head"><div><h2>Photos &amp; videos</h2><p class="muted">Choose the place, add photos, videos or links, give them a title, then press “Add to website”.</p></div></div>
+      <form id="add-form" class="card add" novalidate>
+        <fieldset id="add-fields">
+          <label>Where should it show on the website?
+            <select id="add-place"><option value="">Choose a place…</option></select>
+          </label>
+          <p class="muted small" id="add-place-note"></p>
+          <label class="drop" id="drop">
+            <input type="file" id="media-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
+            <strong>Choose photos or videos</strong>
+            <span class="muted">From your phone or computer, or drag them here. Videos up to 50 MB; MP4 works on every phone.</span>
+          </label>
+          <div class="add__link">
+            <label>Or paste a link to a reel or video
+              <input type="text" inputmode="url" id="add-link" placeholder="Facebook, Instagram or YouTube link" autocomplete="off">
+            </label>
+            <button class="btn" type="button" id="add-link-btn">Add link</button>
+          </div>
+          <ul class="pending" id="pending"></ul>
+        </fieldset>
+        <p class="error" id="add-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit" id="add-submit" disabled>Add to website</button>
+      </form>
+      <h2 class="now">On the website now</h2>
+      <div id="media-list"></div>
+      <p class="empty muted" id="media-empty" hidden>Nothing added yet. The website keeps showing its own photos and videos.</p>
     </section>
 
     <section id="tab-settings" class="tab" hidden>

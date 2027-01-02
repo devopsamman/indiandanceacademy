@@ -1,5 +1,5 @@
 /* YD Indian Music Academy — admin panel. Everything is kept in Supabase; its access rules decide who may do what. */
-import { BUCKET, KEY, URL_BASE, fileUrl } from "/assets/yd-supabase.js";
+import { BUCKET, KEY, PLACES, URL_BASE, embedUrl, fileUrl, readLink } from "/assets/yd-supabase.js";
 
 (function () {
 
@@ -430,56 +430,103 @@ import { BUCKET, KEY, URL_BASE, fileUrl } from "/assets/yd-supabase.js";
     });
   }
 
-  var MEDIA_COLUMNS = "id,kind,path,poster,width,height,caption,position";
-  function addFiles(files) {
-    Array.prototype.forEach.call(files, function (file) {
-      var bar = el("progress", { max: 100, value: 0 });
-      var label = el("span", null, file.name);
-      var row = el("li", null, label, bar);
-      $("#uploads").prepend(row);
-      var progress = function (p) { bar.value = p; };
-      var isVideo = /^video\//.test(file.type);
-      var isPhoto = /^image\/(jpeg|png|webp)$/.test(file.type);
-      var job;
-      if (isPhoto) {
-        job = preparePhoto(file, 1600, "image/jpeg").then(function (p) {
-          return uploadFile(p.blob, "media/" + safeName(file, "jpg"), "image/jpeg", progress).then(function (path) {
-            return { kind: "photo", path: path, width: p.width, height: p.height };
-          });
-        });
-      } else if (isVideo) {
-        if (file.size > MAX_MB * 1024 * 1024) job = Promise.reject(problem("This video is " + Math.ceil(file.size / 1048576) + " MB. The limit is " + MAX_MB + " MB, so please send a shorter or smaller video."));
-        else job = videoInfo(file).then(function (info) {
-          var posterUp = info.poster ? uploadFile(info.poster, "media/" + safeName(file, "jpg"), "image/jpeg", function () {}) : Promise.resolve("");
-          return posterUp.then(function (poster) {
-            var ext = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" }[file.type] || "mp4";
-            return uploadFile(file, "media/" + safeName(file, ext), file.type, progress).then(function (path) {
-              if (!info.width) label.append(" — note: this browser couldn't preview the video, so it may not play on every phone. MP4 is safest.");
-              return { kind: "video", path: path, poster: poster, width: info.width, height: info.height };
-            }, function (e) { removeFiles([poster]); throw e; });
-          });
-        });
-      } else job = Promise.reject(problem("Only photos (JPG, PNG) and videos (MP4, MOV) can be uploaded."));
+  // ---------- Adding photos, videos and links ----------
+  // Chosen things wait in "pending" with a preview and a title until "Add to website" is pressed.
+  var MEDIA_COLUMNS = "id,kind,place,path,link,poster,width,height,caption,position";
+  var pending = [];
+  var busy = false;
+  var placeSelect = $("#add-place");
 
-      job.then(function (item) {
-        return call("POST", "/rest/v1/media?select=" + MEDIA_COLUMNS, item, "return=representation").catch(function (e) {
-          removeFiles([item.path, item.poster]);
-          throw e;
-        });
-      })
-        .then(function (rows) {
-          state.media.unshift(rows[0]);
-          renderMedia();
-          bar.remove();
-          label.textContent = "✓ " + file.name + " — added to the website";
-          setTimeout(function () { row.remove(); }, 6000);
-        })
-        .catch(function (e) {
-          bar.remove();
-          label.className = "is-error";
-          label.textContent = "✗ " + file.name + ": " + friendly(e);
-        });
+  function placeOptions(select) {
+    var groups = {};
+    PLACES.forEach(function (p) {
+      if (!groups[p.page]) select.append((groups[p.page] = el("optgroup", { label: p.page })));
+      groups[p.page].append(el("option", { value: p.id }, p.title));
     });
+  }
+  function placeOf(id) { return PLACES.find(function (p) { return p.id === id; }); }
+  function placeLink(p) { return el("a", { href: p.url, target: "_blank", rel: "noopener" }, "See this place"); }
+
+  placeOptions(placeSelect);
+  function showPlaceNote() {
+    var p = placeOf(placeSelect.value);
+    var note = $("#add-place-note");
+    note.textContent = "";
+    if (p) note.append(p.note + " ", placeLink(p));
+  }
+  placeSelect.addEventListener("change", function () { showPlaceNote(); $("#add-error").hidden = true; });
+
+  function linkPlayer(link, tall) {
+    var f = el("iframe", { src: embedUrl(link), title: "Preview", loading: "lazy", allow: "encrypted-media; picture-in-picture; fullscreen" });
+    f.style.aspectRatio = link.indexOf("instagram.com") > 0 ? "300 / 583" : tall ? "9 / 16" : "16 / 9";
+    return f;
+  }
+
+  function updateSubmit() {
+    $("#add-submit").disabled = busy || !pending.length;
+    $("#add-submit").textContent = busy ? "Adding…" : pending.length > 1 ? "Add " + pending.length + " to website" : "Add to website";
+    $("#add-fields").disabled = busy;
+  }
+
+  // item: { kind, file } or { kind: "link", link, from, tall }
+  function addPending(item) {
+    var thumb = el("div", { className: "pending__thumb" });
+    if (item.kind === "link") {
+      thumb.append(linkPlayer(item.link, item.tall));
+      thumb.firstChild.loading = "eager";
+    }
+    else {
+      item.objectUrl = URL.createObjectURL(item.file);
+      thumb.append(item.kind === "photo"
+        ? el("img", { src: item.objectUrl, alt: "" })
+        : el("video", { src: item.objectUrl + "#t=0.1", muted: true, playsInline: true, controls: true, preload: "metadata" }));
+    }
+    item.title = el("input", { maxLength: 120, placeholder: "e.g. Annual day 2026" });
+    var body = el("div", { className: "pending__body" },
+      el("p", { className: "pending__name" }, item.kind === "link" ? item.from + " link" : item.file.name),
+      el("label", null, "Title shown on the website (optional)", item.title));
+    if (item.kind === "link") {
+      if (item.from !== "Instagram") {
+        var shape = el("select", null, el("option", { value: "tall" }, "Tall (reel)"), el("option", { value: "wide" }, "Wide"));
+        shape.value = item.tall ? "tall" : "wide";
+        shape.addEventListener("change", function () {
+          item.tall = shape.value === "tall";
+          thumb.firstChild.style.aspectRatio = item.tall ? "9 / 16" : "16 / 9";
+        });
+        body.append(el("label", null, "Shape of the video", shape));
+      }
+      body.append(el("p", { className: "muted small" }, "Visitors will see what you see in this preview. If it says the video is unavailable or the link may be broken, the post is not public or its owner does not allow it on other websites."));
+    }
+    item.note = el("p", { className: "error", role: "alert", hidden: true });
+    item.bar = el("progress", { max: 100, value: 0, hidden: true });
+    var remove = el("button", { type: "button", className: "btn btn--small btn--quiet" }, "Remove");
+    remove.addEventListener("click", function () { dropPending(item); });
+    body.append(item.note, item.bar, remove);
+    item.row = el("li", null, thumb, body);
+    pending.push(item);
+    $("#pending").append(item.row);
+    updateSubmit();
+  }
+  function dropPending(item) {
+    pending = pending.filter(function (o) { return o !== item; });
+    item.row.remove();
+    if (item.objectUrl) URL.revokeObjectURL(item.objectUrl);
+    updateSubmit();
+  }
+
+  function addFiles(files) {
+    var refused = [];
+    Array.prototype.forEach.call(files, function (file) {
+      if (/^image\/(jpeg|png|webp)$/.test(file.type)) addPending({ kind: "photo", file: file });
+      else if (!/^video\/(mp4|quicktime|webm)$/.test(file.type)) refused.push(file.name + ": only photos (JPG, PNG) and videos (MP4, MOV) can be added.");
+      else if (file.size > MAX_MB * 1024 * 1024) refused.push(file.name + " is " + Math.ceil(file.size / 1048576) + " MB. The limit is " + MAX_MB + " MB. Please use a shorter video, or put it on Facebook, Instagram or YouTube and paste the link.");
+      else addPending({ kind: "video", file: file });
+    });
+    showAddError(refused.join(" "));
+  }
+  function showAddError(msg) {
+    $("#add-error").textContent = msg;
+    $("#add-error").hidden = !msg;
   }
 
   var input = $("#media-input");
@@ -487,51 +534,172 @@ import { BUCKET, KEY, URL_BASE, fileUrl } from "/assets/yd-supabase.js";
   var drop = $("#drop");
   ["dragenter", "dragover"].forEach(function (ev) { drop.addEventListener(ev, function (e) { e.preventDefault(); drop.classList.add("is-over"); }); });
   ["dragleave", "drop"].forEach(function (ev) { drop.addEventListener(ev, function () { drop.classList.remove("is-over"); }); });
-  drop.addEventListener("drop", function (e) { e.preventDefault(); addFiles(e.dataTransfer.files); });
+  drop.addEventListener("drop", function (e) { e.preventDefault(); if (!busy) addFiles(e.dataTransfer.files); });
 
-  // ---------- Media list ----------
+  // ---------- Links ----------
+  var NOT_A_VIDEO = "This link is not a video we can show. Open the reel or video on Facebook, Instagram or YouTube, press Share, then Copy link, and paste that here.";
+  function addLink() {
+    var box = $("#add-link");
+    var btn = $("#add-link-btn");
+    if (!box.value.trim() || btn.disabled) return;
+    showAddError("");
+    var found = readLink(box.value);
+    if (!found) return showAddError(NOT_A_VIDEO);
+    btn.disabled = true;
+    btn.textContent = "Checking…";
+    // Short share links lead somewhere else: our helper on Supabase finds the real address.
+    var job = found.link ? Promise.resolve(found) : call("POST", "/functions/v1/resolve-link", { url: found.lookup }).then(function (d) {
+      var real = readLink(d.url);
+      if (!real || !real.link) throw problem(NOT_A_VIDEO + " (Only public posts work.)");
+      return Object.assign(real, { tall: real.tall || found.tall });
+    });
+    job.then(function (r) {
+      var same = function (o) { return o.link === r.link; };
+      if (pending.some(same)) throw problem("You have already added this link below.");
+      addPending({ kind: "link", link: r.link, from: r.from, tall: r.tall });
+      box.value = "";
+    }).catch(function (e) { if (!e.shown) showAddError(friendly(e)); })
+      .finally(function () { btn.disabled = false; btn.textContent = "Add link"; });
+  }
+  $("#add-link-btn").addEventListener("click", addLink);
+  $("#add-link").addEventListener("keydown", function (e) { if (e.key === "Enter") { e.preventDefault(); addLink(); } });
+  $("#add-link").addEventListener("paste", function () { setTimeout(addLink, 0); }); // the preview appears as soon as a link is pasted
+
+  // Uploads the files of one waiting item and gives back what to save.
+  function prepare(item) {
+    var progress = function (p) { item.bar.value = p; };
+    if (item.kind === "link") return Promise.resolve({ kind: "link", link: item.link, width: item.tall ? 9 : 16, height: item.tall ? 16 : 9 });
+    if (item.kind === "photo") {
+      return preparePhoto(item.file, 1600, "image/jpeg").then(function (p) {
+        return uploadFile(p.blob, "media/" + safeName(item.file, "jpg"), "image/jpeg", progress).then(function (path) {
+          return { kind: "photo", path: path, width: p.width, height: p.height };
+        });
+      });
+    }
+    return videoInfo(item.file).then(function (info) {
+      var posterUp = info.poster ? uploadFile(info.poster, "media/" + safeName(item.file, "jpg"), "image/jpeg", function () {}) : Promise.resolve("");
+      return posterUp.then(function (poster) {
+        var ext = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" }[item.file.type];
+        return uploadFile(item.file, "media/" + safeName(item.file, ext), item.file.type, progress).then(function (path) {
+          return { kind: "video", path: path, poster: poster, width: info.width, height: info.height };
+        }, function (e) { removeFiles([poster]); throw e; });
+      });
+    });
+  }
+
+  function addOne(item, place) {
+    item.note.hidden = true;
+    item.bar.hidden = item.kind === "link";
+    return prepare(item).then(function (row) {
+      row.place = place;
+      row.caption = item.title.value.trim();
+      return call("POST", "/rest/v1/media?select=" + MEDIA_COLUMNS, row, "return=representation").catch(function (e) {
+        removeFiles([row.path, row.poster]);
+        throw e;
+      });
+    }).then(function (rows) {
+      state.media.unshift(rows[0]);
+      dropPending(item);
+      return true;
+    }, function (e) {
+      item.bar.hidden = true;
+      item.note.textContent = friendly(e);
+      item.note.hidden = false;
+      return false;
+    });
+  }
+
+  $("#add-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    if (busy || !pending.length) return;
+    var place = placeOf(placeSelect.value);
+    if (!place) {
+      showAddError("Please choose where it should show on the website.");
+      placeSelect.focus();
+      return;
+    }
+    showAddError("");
+    busy = true;
+    updateSubmit();
+    // One after another, last one first: the newest shows first, so the order chosen here is kept.
+    var done = 0;
+    pending.slice().reverse().reduce(function (before, item) {
+      return before.then(function () { return addOne(item, place.id); }).then(function (ok) { if (ok) done++; });
+    }, Promise.resolve()).then(function () {
+      busy = false;
+      updateSubmit();
+      renderMedia();
+      if (pending.length) toast(pending.length + " could not be added. Please see the message next to it.", true);
+      else toast("Added to " + place.page + " – " + place.title);
+    });
+  });
+  window.addEventListener("beforeunload", function (e) { if (busy) e.preventDefault(); });
+
+  // ---------- What is on the website now, place by place ----------
+  function inPlace(id) { return state.media.filter(function (m) { return m.place === id; }); }
+  function saveMediaRow(m, values, msg) {
+    return change("media", m.id, values, MEDIA_COLUMNS).then(function (saved) {
+      Object.assign(m, saved);
+      toast(msg);
+    });
+  }
+
   function renderMedia() {
     var list = $("#media-list");
     list.textContent = "";
     $("#media-empty").hidden = state.media.length > 0;
-    state.media.forEach(function (m, i) {
-      var thumb = m.kind === "video"
-        ? el("video", { src: fileUrl(m.path), poster: fileUrl(m.poster), controls: true, playsInline: true, preload: "none" })
-        : el("img", { src: fileUrl(m.path), alt: m.caption || "Uploaded photo", loading: "lazy" });
-      var caption = el("input", { value: m.caption || "", placeholder: m.kind === "video" ? "Caption, e.g. Annual day 2026" : "Caption (optional)", maxLength: 120, "aria-label": "Caption" });
-      caption.addEventListener("change", function () {
-        change("media", m.id, { caption: caption.value.trim() }, "caption")
-          .then(function (d) { m.caption = d.caption; toast("Caption saved"); }).catch(showError);
-      });
-      var up = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move earlier", disabled: i === 0 }, "↑");
-      var down = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move later", disabled: i === state.media.length - 1 }, "↓");
-      var del = el("button", { type: "button", className: "btn btn--small btn--danger" }, "Delete");
-      up.addEventListener("click", function () { move(i, -1); });
-      down.addEventListener("click", function () { move(i, 1); });
-      del.addEventListener("click", function () {
-        if (!confirm("Remove this " + (m.kind === "video" ? "video" : "photo") + " from the website?")) return;
-        call("DELETE", "/rest/v1/media?id=eq." + m.id).then(function () {
-          state.media = state.media.filter(function (o) { return o.id !== m.id; });
-          renderMedia();
-          toast("Removed from the website");
-          return removeFiles([m.path, m.poster]);
-        }).catch(showError);
-      });
-      list.append(el("li", { className: "card" },
-        el("div", { className: "media__thumb" }, thumb, el("span", { className: "media__kind" }, m.kind === "video" ? "Video" : "Photo")),
-        el("div", { className: "media__body" }, caption, el("div", { className: "media__buttons" }, up, down, del))));
+    PLACES.forEach(function (p) {
+      var items = inPlace(p.id);
+      if (!items.length) return;
+      var ul = el("ul", { className: "media" });
+      items.forEach(function (m, i) { ul.append(mediaCard(m, i, items)); });
+      list.append(el("section", { className: "place" },
+        el("div", { className: "place__head" }, el("h3", null, p.title), el("p", { className: "muted" }, p.page + " · ", placeLink(p))), ul));
     });
   }
-  function move(i, d) {
-    var j = i + d;
-    if (j < 0 || j >= state.media.length) return;
-    var a = state.media[i];
-    var b = state.media[j];
+
+  function mediaCard(m, i, items) {
+    var KIND = { photo: "Photo", video: "Video", link: "Link" };
+    var thumb = m.kind === "link" ? linkPlayer(m.link, m.height > m.width)
+      : m.kind === "video" ? el("video", { src: fileUrl(m.path), poster: fileUrl(m.poster), controls: true, playsInline: true, preload: "none" })
+      : el("img", { src: fileUrl(m.path), alt: m.caption || "Uploaded photo", loading: "lazy" });
+    var title = el("input", { value: m.caption || "", placeholder: "Title (optional)", maxLength: 120, "aria-label": "Title" });
+    title.addEventListener("change", function () { saveMediaRow(m, { caption: title.value.trim() }, "Title saved").catch(showError); });
+    var where = el("select", { "aria-label": "Where it shows" });
+    placeOptions(where);
+    where.value = m.place;
+    where.addEventListener("change", function () {
+      var to = placeOf(where.value);
+      saveMediaRow(m, { place: to.id, position: -Date.now() }, "Moved to " + to.page + " – " + to.title).then(function () {
+        sortMedia();
+        renderMedia();
+      }).catch(function (e) { where.value = m.place; showError(e); });
+    });
+    var up = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move earlier", disabled: i === 0 }, "↑");
+    var down = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move later", disabled: i === items.length - 1 }, "↓");
+    var del = el("button", { type: "button", className: "btn btn--small btn--danger" }, "Delete");
+    up.addEventListener("click", function () { swap(m, items[i - 1]); });
+    down.addEventListener("click", function () { swap(m, items[i + 1]); });
+    del.addEventListener("click", function () {
+      if (!confirm("Remove this " + KIND[m.kind].toLowerCase() + " from the website?")) return;
+      call("DELETE", "/rest/v1/media?id=eq." + m.id).then(function () {
+        state.media = state.media.filter(function (o) { return o.id !== m.id; });
+        renderMedia();
+        toast("Removed from the website");
+        return removeFiles([m.path, m.poster]);
+      }).catch(showError);
+    });
+    return el("li", { className: "card" },
+      el("div", { className: "media__thumb" + (m.kind === "link" ? " media__thumb--link" : "") }, thumb, el("span", { className: "media__kind" }, KIND[m.kind])),
+      el("div", { className: "media__body" }, title, where, el("div", { className: "media__buttons" }, up, down, del)));
+  }
+
+  function sortMedia() { state.media.sort(function (a, b) { return a.position - b.position; }); }
+  function swap(a, b) {
     var p = a.position;
     a.position = b.position;
     b.position = p;
-    state.media[i] = b;
-    state.media[j] = a;
+    sortMedia();
     renderMedia();
     // Both rows are saved in one request, so the order can't end up half changed.
     call("POST", "/rest/v1/media?on_conflict=id", [a, b], "resolution=merge-duplicates,return=minimal")
@@ -669,7 +837,9 @@ import { BUCKET, KEY, URL_BASE, fileUrl } from "/assets/yd-supabase.js";
 
   // Keep enquiries fresh when coming back to the tab
   document.addEventListener("visibilitychange", function () {
-    if (!document.hidden && !$("#app").hidden) load().catch(function () {});
+    if (document.hidden || $("#app").hidden || $("#leads-list").contains(document.activeElement)) return;
+    // Only the enquiries: anything being typed in the other tabs stays as it is.
+    loadLeads(0).then(function (rows) { state.leads = rows; renderLeads(); }).catch(function () {});
   });
 
   // ---------- Start ----------

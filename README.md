@@ -148,9 +148,21 @@ the admin email and password.
 - **Enquiries:** every free trial request and feedback. Give each one a status (New,
   Contacted, Trial booked, Enrolled, Closed), add notes, call or WhatsApp the person, search,
   and download the list for Excel.
-- **Photos & videos:** uploads appear on the home page in "Let the music be heard": photos
-  under the gallery, videos first under Performances. Add captions, change the order or
-  remove them. Photos are made smaller before upload; videos up to 50 MB (MP4 is safest).
+- **Photos & videos:** choose where it should show, add photos, videos or a link, give each a
+  title (optional) and press **Add to website**. The places are:
+  - Home page: "Let the music be heard", "What can you learn here?", "One academy. Many voices.
+    One resonance." and "Music grows when it is shared"
+  - Our Instructor: "Moments with our instructor"
+  - About Us: "Our Story and Our Mission"
+  - Education: "Milestones that mark the journey"
+  - Studio Recording: "Talk about your song"
+
+  Everything on the website is listed below the form, place by place: change the title, move it to
+  another place, change the order or delete it. Photos are made smaller before upload; videos up to
+  50 MB (MP4 is safest).
+- **Links:** paste the link of a Facebook video or reel, an Instagram reel or post, or a YouTube
+  video. The short links from the **Share** button work too. The preview shows what visitors will
+  see: posts that are not public, or whose owner does not allow it, can't be shown.
 - **Contact & logo:** the two WhatsApp numbers, the two mobiles, the telephone, the email
   and the logo. They change on every page straight away. The admin password is changed here too.
 - **Events:** the list under "Music grows when it is shared" on the home page. While it is
@@ -164,6 +176,8 @@ pages talk to it directly, so there are no server functions and nothing to set u
 | `admin/` | The admin panel page. |
 | `assets/yd-supabase.js` | The project's address and public key, and the code every page uses to read from Supabase and send the forms. |
 | `assets/site-live.js` | Added to every page. It puts the admin's numbers, logo, uploads and events on the page. With no changes in the admin panel it changes nothing. |
+| `assets/yd-media.css` | How those photos, videos and links look. |
+| `supabase/functions/resolve-link/` | Finds the real address behind short Facebook and Instagram share links. Only admins can use it. |
 | `supabase/migrations/` | The database: tables, access rules, the form function and the `site` storage bucket for uploads. |
 
 **Who can do what.** Visitors can read the public details and send a form (at most 8 in 10
@@ -177,6 +191,9 @@ password and tick **Auto confirm user**. Then run this in the **SQL Editor**:
     insert into public.admins (user_id) select id from auth.users where email = 'name@example.com';
 
 To remove an admin, delete the user in the same list.
+
+**Adding a place.** Add it to `PLACES` in `assets/yd-supabase.js` (its title in the admin panel) and, with the
+same id, to `MOUNTS` in `assets/site-live.js` (where it is on its page).
 
 **Changing the database.** Add a new file in `supabase/migrations/`, then run `supabase db push`
 with that account's `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` (kept in `.env` on this

@@ -1,0 +1,5 @@
+project_id = "uvsoggrmwpvbzoeveywg"
+
+# The function checks the admin itself (see isAdmin in its code).
+[functions.resolve-link]
+verify_jwt = false
