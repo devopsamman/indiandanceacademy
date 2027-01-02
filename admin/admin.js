@@ -145,9 +145,48 @@ import { BUCKET, KEY, PLACES, URL_BASE, embedUrl, fileUrl, readLink } from "/ass
     (f.email.value ? f.password : f.email).focus();
   }
 
+  // Show or hide a password. While it is shown it can also be copied.
+  function showPassword(input, show) {
+    var b = input.closest(".pw").querySelector(".pw__show");
+    input.type = show ? "text" : "password";
+    b.textContent = show ? "Hide" : "Show";
+    b.setAttribute("aria-label", show ? "Hide password" : "Show password");
+  }
+  document.querySelectorAll(".pw").forEach(function (box) {
+    var input = box.querySelector("input");
+    input.autocapitalize = "none";
+    input.spellcheck = false;
+    box.querySelector(".pw__show").addEventListener("click", function () { showPassword(input, input.type === "password"); });
+    // Spaces and line breaks copied along with a password are left out.
+    input.addEventListener("paste", function (e) {
+      var text = e.clipboardData.getData("text");
+      if (e.defaultPrevented || text === text.trim()) return;
+      e.preventDefault();
+      input.setRangeText(text.trim(), input.selectionStart, input.selectionEnd, "end");
+    });
+  });
+
+  // Whole lines can be pasted into either box: "ADMIN_EMAIL=…", "Password: …", or the email and password together.
+  $("#login-form").addEventListener("paste", function (e) {
+    var f = e.currentTarget;
+    var lines = e.clipboardData.getData("text").split(/[\r\n]+/).map(function (l) { return l.trim(); }).filter(Boolean);
+    var found = {};
+    lines.forEach(function (l) {
+      var m = l.match(/^(?:admin[_ ]?)?(e-?mail|password)\s*[=:]\s*(.+)$/i);
+      if (m) found[/mail/i.test(m[1]) ? "email" : "password"] = m[2].replace(/^(["'])(.*)\1$/, "$2");
+    });
+    if (!found.email && !found.password && lines.length === 2 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(lines[0])) found = { email: lines[0], password: lines[1] };
+    if (!found.email && !found.password) return;
+    e.preventDefault();
+    if (found.email) f.email.value = found.email;
+    if (found.password) f.password.value = found.password;
+    (f.email.value ? f.password : f.email).focus();
+  }, true);
+
   $("#login-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.currentTarget;
+    showPassword(f.password, false);
     var btn = f.querySelector("button");
     btn.disabled = true;
     auth("token?grant_type=password", { email: f.email.value.trim(), password: f.password.value })
@@ -778,6 +817,7 @@ import { BUCKET, KEY, PLACES, URL_BASE, embedUrl, fileUrl, readLink } from "/ass
     var err = $("#password-error");
     var fail = function (msg) { err.textContent = msg; err.hidden = !msg; };
     fail("");
+    showPassword(f.password, false);
     if (f.password.value.length < 8) return fail("The password needs at least 8 characters.");
     call("PUT", "/auth/v1/user", { password: f.password.value }).then(function () {
       f.reset();

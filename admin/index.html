@@ -19,7 +19,7 @@
     <h1>Admin</h1>
     <p class="muted">YD Indian Music Academy</p>
     <label>Email<input type="email" name="email" autocomplete="username" required></label>
-    <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
+    <div class="pw"><label>Password<input type="password" name="password" autocomplete="current-password" required></label><button type="button" class="pw__show" aria-label="Show password">Show</button></div>
     <p class="error" id="login-error" role="alert" hidden></p>
     <button class="btn btn--primary" type="submit">Sign in</button>
   </form>
@@ -118,7 +118,7 @@
           <legend>Admin password</legend>
           <p class="muted">Signed in as <span id="account-email"></span></p>
           <input type="text" name="username" autocomplete="username" hidden>
-          <label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+          <div class="pw"><label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label><button type="button" class="pw__show" aria-label="Show password">Show</button></div>
         </fieldset>
         <p class="error" id="password-error" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit">Change password</button>
