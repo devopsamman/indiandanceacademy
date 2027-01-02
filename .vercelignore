@@ -1,3 +1,7 @@
 README.md
 serve.py
 backup
+node_modules
+supabase
+.env
+.env.*

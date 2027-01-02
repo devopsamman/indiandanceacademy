@@ -1,3 +1,4 @@
+import { sendLead as ydSendLead } from "./yd-supabase.js";
 import { a as e, n as t, t as n } from "./jsx-runtime-B-hcVAMW.js";
 import { t as r } from "./link-BSAuHvgX.js";
 import { t as a } from "./createLucideIcon-CLdWFMku.js";
@@ -61,18 +62,26 @@ function D() {
       return;
     }
     k(null);
-    let s = [
-      `Hello, I would like to book a free trial class.`,
-      `Student name: ${o.data.student_name}`,
-      `Contact: ${o.data.contact}`,
-      o.data.email ? `Email: ${o.data.email}` : ``,
-      `Course: ${o.data.course}`,
-      o.data.message ? `Message: ${o.data.message}` : ``,
-    ]
-      .filter(Boolean)
-      .join(`\n`);
-    window.open(p(s), `_blank`, `noopener,noreferrer`);
-    D(`sent`);
+    // Saved in the admin panel's Enquiries (CRM); WhatsApp is no longer used for the form.
+    D(`sending`);
+    ydSendLead({
+      type: `trial`,
+      name: o.data.student_name,
+      contact: o.data.contact,
+      email: o.data.email ?? ``,
+      course: o.data.course,
+      message: o.data.message ?? ``,
+      page: location.pathname + location.search,
+    })
+      .then(() => D(`sent`))
+      .catch((r) => {
+        D(`idle`);
+        k(
+          r.message === `429`
+            ? `Too many requests from this device. Please wait a few minutes and try again.`
+            : `Sorry, your request could not be sent. Please check your internet connection and try again.`,
+        );
+      });
   }
   return (0, w.jsxs)(w.Fragment, {
     children: [
@@ -135,11 +144,11 @@ function D() {
                         }),
                         (0, w.jsx)(`h2`, {
                           className: `mt-4 font-display text-4xl`,
-                          children: `Almost done.`,
+                          children: `Thank you!`,
                         }),
                         (0, w.jsx)(`p`, {
                           className: `mt-3 text-base leading-7 text-muted-foreground`,
-                          children: `WhatsApp has opened with your trial request. Press Send in WhatsApp so the academy receives it.`,
+                          children: `Your request has reached the academy. We will contact you soon to arrange your free trial class.`,
                         }),
                       ],
                     })
@@ -257,8 +266,7 @@ function D() {
                           type: `submit`,
                           disabled: x === `sending`,
                           className: `mt-6 inline-flex min-h-12 w-full items-center justify-center rounded-sm bg-midnight px-6 text-sm font-bold uppercase tracking-[.12em] text-ivory transition hover:bg-peacock disabled:opacity-60 sm:w-auto`,
-                          children:
-                            `Send on WhatsApp`,
+                          children: x === `sending` ? `Sending…` : `Send request`,
                         }),
                       ],
                     }),
@@ -303,9 +311,7 @@ function D() {
                           ],
                         }),
                         (0, w.jsxs)(`a`, {
-                          href: p(
-                            `Hello, I would like to arrange a free trial class${t ? ` for ${t}` : ``}.`,
-                          ),
+                          href: p(),
                           target: `_blank`,
                           rel: `noopener noreferrer`,
                           className: `flex min-h-14 items-center gap-3 rounded-sm border border-midnight px-5 font-semibold transition hover:bg-midnight hover:text-ivory`,
@@ -320,7 +326,7 @@ function D() {
                         }),
                       ],
                     }),
-                    (0, w.jsx)(u, { message: A }),
+                    (0, w.jsx)(u, {}),
                     (0, w.jsxs)(`dl`, {
                       className: `mt-6 space-y-2 text-base`,
                       children: [

@@ -5,6 +5,7 @@
     python3 serve.py 3000       -> http://127.0.0.1:3000
 
 Every page is served at its normal address (/about, /guruji, /enquire?...).
+The forms and the admin panel use the real Supabase project, so changes made here are live.
 """
 import http.server, os, re, sys, urllib.parse, mimetypes
 
@@ -32,6 +33,9 @@ class Handler(http.server.SimpleHTTPRequestHandler):
         path = urllib.parse.unquote(parts.path)
         full = os.path.normpath(os.path.join(SITE, path.lstrip("/")))
         if not full.startswith(SITE):
+            return None
+        # Private files and folders (.env, .git) are never served.
+        if any(p.startswith(".") for p in os.path.relpath(full, SITE).split(os.sep) if p != "."):
             return None
         if os.path.isfile(full):
             return full
