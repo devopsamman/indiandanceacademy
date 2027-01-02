@@ -1,3 +1,4 @@
+import { sendLead as ydSendLead } from "./yd-supabase.js";
 import { a as e, n as t, t as n } from "./jsx-runtime-B-hcVAMW.js";
 import { t as r } from "./link-BSAuHvgX.js";
 import { t as l } from "./createLucideIcon-CLdWFMku.js";
@@ -80,22 +81,15 @@ function O() {
     k({});
     // Saved in the admin panel's Enquiries (CRM); WhatsApp is no longer used for the form.
     _(!0);
-    fetch(`/api/leads`, {
-      method: `POST`,
-      headers: { "content-type": `application/json` },
-      body: JSON.stringify({
-        type: `feedback`,
-        name: r.data.name,
-        rating: r.data.rating,
-        category: r.data.category,
-        message: r.data.message,
-        page: location.pathname,
-      }),
+    ydSendLead({
+      type: `feedback`,
+      name: r.data.name,
+      rating: r.data.rating,
+      category: r.data.category,
+      message: r.data.message,
+      page: location.pathname,
     })
-      .then((t) => {
-        if (!t.ok) throw Error(String(t.status));
-        y(!0);
-      })
+      .then(() => y(!0))
       .catch((t) => {
         j(
           t.message === `429`

@@ -217,10 +217,9 @@
     var cached = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
     if (cached && cached.settings) apply(cached);
   } catch (e) {}
-  fetch("/api/site", { cache: "no-cache" })
-    .then(function (r) { return r.ok ? r.json() : null; })
+  import("/assets/yd-supabase.js")
+    .then(function (m) { return m.getSite(); })
     .then(function (d) {
-      if (!d || !d.settings) return;
       apply(d);
       try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (e) {}
     })

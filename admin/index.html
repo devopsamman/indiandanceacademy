@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Josefin+Sans:wght@300;400;600;700&amp;display=swap">
 <link rel="stylesheet" href="/admin/admin.css">
-<script src="/admin/admin.js" defer></script>
+<script src="/admin/admin.js" type="module"></script>
 </head>
 <body>
 
@@ -18,6 +18,7 @@
     <img src="/assets/academy-emblem-DrnBnc0T.png" alt="" width="180" height="135" class="login__logo">
     <h1>Admin</h1>
     <p class="muted">YD Indian Music Academy</p>
+    <label>Email<input type="email" name="email" autocomplete="username" required></label>
     <label>Password<input type="password" name="password" autocomplete="current-password" required></label>
     <p class="error" id="login-error" role="alert" hidden></p>
     <button class="btn btn--primary" type="submit">Sign in</button>
@@ -39,8 +40,6 @@
     </nav>
   </header>
 
-  <p class="wrap setup" id="setup-note" hidden></p>
-
   <main class="wrap">
     <section id="tab-leads" class="tab">
       <div class="head">
@@ -61,7 +60,7 @@
       <label class="drop" id="drop">
         <input type="file" id="media-input" accept="image/jpeg,image/png,image/webp,video/mp4,video/quicktime,video/webm" multiple>
         <strong>Add photos or videos</strong>
-        <span class="muted">Tap to choose files, or drag them here. Photos: JPG or PNG. Videos: MP4 works on every phone.</span>
+        <span class="muted">Tap to choose files, or drag them here. Photos: JPG or PNG. Videos: up to 50 MB; MP4 works on every phone.</span>
       </label>
       <ul class="uploads" id="uploads"></ul>
       <ul class="media" id="media-list"></ul>
@@ -69,7 +68,7 @@
     </section>
 
     <section id="tab-settings" class="tab" hidden>
-      <div class="head"><div><h2>Contact details &amp; logo</h2><p class="muted">Changes show on every page of the website within about a minute.</p></div></div>
+      <div class="head"><div><h2>Contact details &amp; logo</h2><p class="muted">Changes show on every page of the website straight away.</p></div></div>
       <form id="settings-form" class="card form" novalidate>
         <fieldset>
           <legend>WhatsApp</legend>
@@ -96,6 +95,16 @@
         </fieldset>
         <p class="error" id="settings-error" role="alert" hidden></p>
         <button class="btn btn--primary" type="submit">Save changes</button>
+      </form>
+      <form id="password-form" class="card form" novalidate>
+        <fieldset>
+          <legend>Admin password</legend>
+          <p class="muted">Signed in as <span id="account-email"></span></p>
+          <input type="text" name="username" autocomplete="username" hidden>
+          <label>New password<input type="password" name="password" autocomplete="new-password" minlength="8" required></label>
+        </fieldset>
+        <p class="error" id="password-error" role="alert" hidden></p>
+        <button class="btn btn--primary" type="submit">Change password</button>
       </form>
     </section>
 

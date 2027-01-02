@@ -133,7 +133,7 @@ button. To change the number, use **Contact & logo** in the admin panel (below).
 
 ## How the forms work
 
-Both forms check what the visitor typed, then send it to `/api/leads`. It appears in the
+Both forms check what the visitor typed, then send it to Supabase. It appears in the
 admin panel under **Enquiries**. Nothing is sent by WhatsApp any more: the WhatsApp buttons
 only open a chat.
 
@@ -143,40 +143,51 @@ only open a chat.
 ## Admin panel
 
 Open `/admin` (for example `https://indiandanceacademy.vercel.app/admin`) and sign in with
-the admin password.
+the admin email and password.
 
 - **Enquiries:** every free trial request and feedback. Give each one a status (New,
   Contacted, Trial booked, Enrolled, Closed), add notes, call or WhatsApp the person, search,
   and download the list for Excel.
 - **Photos & videos:** uploads appear on the home page in "Let the music be heard": photos
   under the gallery, videos first under Performances. Add captions, change the order or
-  remove them. Photos are made smaller before upload; videos up to 300 MB (MP4 is safest).
+  remove them. Photos are made smaller before upload; videos up to 50 MB (MP4 is safest).
 - **Contact & logo:** the two WhatsApp numbers, the two mobiles, the telephone, the email
-  and the logo. They change on every page within about a minute.
+  and the logo. They change on every page straight away. The admin password is changed here too.
 - **Events:** the list under "Music grows when it is shared" on the home page. While it is
   empty, the site shows its standard list.
 
-How it works:
+How it works: everything is kept in the Supabase project `yd-indian-music-academy` (Mumbai). The
+pages talk to it directly, so there are no server functions and nothing to set up in Vercel.
 
 | Part | What it does |
 | --- | --- |
-| `admin/` | The admin panel page. `admin/vendor/blob-client.js` is the upload code, built from `tools/`. |
-| `api/` | Small server functions on Vercel: `site.js` (public details for the site), `leads.js` (forms), `admin.js` (everything the panel does), `upload.js` (file uploads). Shared code is in `api/_lib/`. |
-| `assets/site-live.js` | Added to every page. It reads `/api/site` and puts the admin's numbers, logo, uploads and events on the page. With no changes in the admin panel it changes nothing. |
-| `package.json` | The two storage packages the server functions use. |
+| `admin/` | The admin panel page. |
+| `assets/yd-supabase.js` | The project's address and public key, and the code every page uses to read from Supabase and send the forms. |
+| `assets/site-live.js` | Added to every page. It puts the admin's numbers, logo, uploads and events on the page. With no changes in the admin panel it changes nothing. |
+| `supabase/migrations/` | The database: tables, access rules, the form function and the `site` storage bucket for uploads. |
 
-**Setting it up in Vercel (once).** In the `indiandanceacademy` project:
+**Who can do what.** Visitors can read the public details and send a form (at most 8 in 10
+minutes from one connection). Only logins listed in the `admins` table can see enquiries or change
+anything. Nobody can sign up by themselves. The key in `assets/yd-supabase.js` is the public one and
+is safe to show; never put the `secret` or `service_role` key in this project's files.
 
-1. **Storage → Create → Upstash for Redis** (free plan), and connect it to the project. This
-   keeps enquiries, settings, the media list and events.
-2. **Storage → Create → Blob** (public), and connect it to the project. This keeps uploaded
-   photos, videos and logos.
-3. **Settings → Environment Variables:** add `ADMIN_PASSWORD` (at least 8 characters).
-4. Redeploy (Deployments → … → Redeploy) so the functions pick these up.
+**Adding an admin.** In Supabase, open **Authentication → Users → Add user**, enter the email and a
+password and tick **Auto confirm user**. Then run this in the **SQL Editor**:
 
-**Testing on this computer:** `npm install`, then
-`ADMIN_PASSWORD=yourtestpassword node dev-server.mjs` and open
-`http://127.0.0.1:8080/admin`. Test data is kept in `.data/` and never touches the live site.
+    insert into public.admins (user_id) select id from auth.users where email = 'name@example.com';
+
+To remove an admin, delete the user in the same list.
+
+**Changing the database.** Add a new file in `supabase/migrations/`, then run `supabase db push`
+with that account's `SUPABASE_ACCESS_TOKEN` and `SUPABASE_DB_PASSWORD` (kept in `.env` on this
+computer, which is never uploaded to GitHub or Vercel).
+
+**Free plan limits:** 50 MB per file, 1 GB of uploads in total, and the project pauses after about a
+week with no activity at all (visits to the site count as activity). A paused project is started
+again from the Supabase dashboard.
+
+**Testing on this computer:** `python3 serve.py`, then open `http://127.0.0.1:8080/admin`. This uses
+the real Supabase project, so changes made there are live.
 
 ## Putting it live with Vercel
 
@@ -184,13 +195,13 @@ How it works:
    `devopsamman/indiandanceacademy`.
 2. Leave the settings as they are: framework preset **Other**, no build command, root
    directory `./`.
-   Then set up storage and the admin password (see **Admin panel** above).
+   There is no storage and there are no environment variables to add.
 3. Press **Deploy**.
 
 `vercel.json` already handles the page addresses and the course links. Every page, link and
 button works there, along with the menus, the videos, photos and sound, the call, email and
-WhatsApp buttons, and both forms. Outside services: Google Fonts, plus Upstash Redis and Vercel
-Blob for the admin panel.
+WhatsApp buttons, and both forms. Outside services: Google Fonts, plus Supabase for the
+forms and the admin panel.
 
 **To update the live site later:** edit the files, then commit and push to GitHub. Vercel
 publishes every push to the `main` branch automatically.

@@ -2,6 +2,6 @@ README.md
 serve.py
 backup
 node_modules
-.data
-dev-server.mjs
-tools
+supabase
+.env
+.env.*

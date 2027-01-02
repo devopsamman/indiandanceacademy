@@ -1,6 +1,7 @@
-/* YD Indian Music Academy — admin panel */
+/* YD Indian Music Academy — admin panel. Everything is kept in Supabase; its access rules decide who may do what. */
+import { BUCKET, KEY, URL_BASE, fileUrl } from "/assets/yd-supabase.js";
+
 (function () {
-  "use strict";
 
   var ORIGINAL_LOGO = "/assets/academy-emblem-DrnBnc0T.png";
   var STATUSES = [
@@ -11,7 +12,7 @@
     ["closed", "Closed"],
   ];
   var STATUS_LABEL = Object.fromEntries(STATUSES);
-  var state = { leads: [], media: [], events: [], settings: {}, storage: "none", blob: false, filter: "", logo: "" };
+  var state = { leads: [], media: [], events: [], settings: {}, filter: "", logo: "" };
 
   var $ = function (sel) { return document.querySelector(sel); };
 
@@ -41,30 +42,97 @@
     toastTimer = setTimeout(function () { t.hidden = true; }, isError ? 6000 : 3000);
   }
 
-  function api(action, body) {
-    var opts = body === undefined
-      ? { credentials: "same-origin" }
-      : { method: "POST", credentials: "same-origin", headers: { "content-type": "application/json" }, body: JSON.stringify(body) };
-    return fetch("/api/admin?action=" + action, opts).then(function (r) {
-      return r.json().catch(function () { return {}; }).then(function (data) {
-        if (r.status === 401 && action !== "login") { showLogin(); throw new Error("Please sign in again."); }
-        if (!r.ok) {
-          var err = new Error(data.error || "error");
-          err.data = data;
-          err.status = r.status;
-          throw err;
-        }
-        return data;
+  // ---------- Talking to Supabase ----------
+  var SESSION_KEY = "yd-admin-session";
+  function readSession() {
+    try { return JSON.parse(localStorage.getItem(SESSION_KEY)); } catch (e) { return null; }
+  }
+  function keepSession(d) {
+    if (!d) return localStorage.removeItem(SESSION_KEY);
+    var s = { access: d.access_token, refresh: d.refresh_token, until: Date.now() + d.expires_in * 1000, email: d.user.email };
+    localStorage.setItem(SESSION_KEY, JSON.stringify(s));
+    return s.access;
+  }
+
+  // Sends a request and reads the answer. Errors carry .status and .code (Supabase's own short name for the problem).
+  function send(path, opts) {
+    return fetch(URL_BASE + path, opts).catch(function () { throw new Error("offline"); }).then(function (r) {
+      return r.text().then(function (text) {
+        var data = null;
+        try { data = text ? JSON.parse(text) : null; } catch (e) {}
+        if (r.ok) return data;
+        var err = new Error("failed");
+        err.status = r.status;
+        err.code = (data && (data.error_code || data.code)) || "";
+        throw err;
       });
+    });
+  }
+  function auth(path, body) {
+    return send("/auth/v1/" + path, { method: "POST", headers: { apikey: KEY, "content-type": "application/json" }, body: JSON.stringify(body) });
+  }
+
+  function signedOut(msg) {
+    keepSession(null);
+    showLogin(msg);
+    var err = new Error("signed-out");
+    err.shown = true;
+    return err;
+  }
+
+  // The current access key. It lasts an hour, so it is renewed when it is about to run out.
+  // The lock stops two open admin tabs from renewing at the same moment.
+  function token() {
+    var s = readSession();
+    if (!s) return Promise.reject(signedOut());
+    if (s.until > Date.now() + 60000) return Promise.resolve(s.access);
+    var renew = function () {
+      var now = readSession();
+      if (!now) throw signedOut();
+      if (now.until > Date.now() + 60000) return now.access;
+      return auth("token?grant_type=refresh_token", { refresh_token: now.refresh }).then(keepSession, function (e) {
+        if (e.status >= 400 && e.status < 500 && e.status !== 429) throw signedOut("Please sign in again.");
+        throw e;
+      });
+    };
+    return navigator.locks ? navigator.locks.request("yd-admin-session", renew) : Promise.resolve().then(renew);
+  }
+
+  // A request as the signed-in admin: call("GET", "/rest/v1/leads?...").
+  function call(method, path, body, prefer, isRetry) {
+    return token().then(function (t) {
+      var headers = { apikey: KEY, authorization: "Bearer " + t };
+      if (body !== undefined) headers["content-type"] = "application/json";
+      if (prefer) headers.prefer = prefer;
+      return send(path, { method: method, headers: headers, body: body === undefined ? undefined : JSON.stringify(body), cache: "no-store" });
+    }).catch(function (e) {
+      if (e.status !== 401) throw e;
+      if (isRetry) throw signedOut("Please sign in again.");
+      var s = readSession();
+      if (s) localStorage.setItem(SESSION_KEY, JSON.stringify(Object.assign(s, { until: 0 })));
+      return call(method, path, body, prefer, true);
+    });
+  }
+  // Changes one row and gives back the saved version.
+  function change(table, id, values, columns) {
+    return call("PATCH", "/rest/v1/" + table + "?id=eq." + id + "&select=" + columns, values, "return=representation").then(function (rows) {
+      if (!rows.length) throw new Error("gone");
+      return rows[0];
     });
   }
 
   function friendly(e) {
-    var code = e && e.message;
-    if (code === "storage-missing") return "The database is not connected yet, so this can't be saved.";
-    if (code === "Failed to fetch") return "No internet connection. Please try again.";
-    return code && code.length > 20 ? code : "Something went wrong. Please try again.";
+    var m = e && e.message;
+    if (m === "offline") return "No internet connection. Please try again.";
+    if (m === "gone") return "This was already changed or deleted somewhere else. Press Refresh and try again.";
+    return e && e.forPeople ? m : "Something went wrong. Please try again.";
   }
+  function problem(msg) {
+    var e = new Error(msg);
+    e.forPeople = true;
+    return e;
+  }
+  function showError(e) { if (!e.shown) toast(friendly(e), true); }
 
   // ---------- Sign in ----------
   function showLogin(msg) {
@@ -73,7 +141,8 @@
     var err = $("#login-error");
     err.hidden = !msg;
     err.textContent = msg || "";
-    $("#login-form").password.focus();
+    var f = $("#login-form");
+    (f.email.value ? f.password : f.email).focus();
   }
 
   $("#login-form").addEventListener("submit", function (e) {
@@ -81,17 +150,18 @@
     var f = e.currentTarget;
     var btn = f.querySelector("button");
     btn.disabled = true;
-    api("login", { password: f.password.value })
-      .then(function () { f.reset(); start(); })
+    auth("token?grant_type=password", { email: f.email.value.trim(), password: f.password.value })
+      .then(function (d) { keepSession(d); f.reset(); start(); })
       .catch(function (err) {
-        var m = { "wrong-password": "That password is not right.", "too-many": "Too many tries. Please wait 15 minutes.", "no-password": "The admin password has not been set up on Vercel yet." }[err.message];
-        showLogin(m || friendly(err));
+        if (err.code === "invalid_credentials" || err.code === "validation_failed") showLogin("That email or password is not right.");
+        else if (err.status === 429) showLogin("Too many tries. Please wait 5 minutes.");
+        else showLogin(friendly(err));
       })
       .finally(function () { btn.disabled = false; });
   });
 
   $("#logout").addEventListener("click", function () {
-    api("logout", {}).finally(function () { showLogin(); });
+    call("POST", "/auth/v1/logout?scope=local").catch(function () {}).then(function () { signedOut(); });
   });
 
   // ---------- Tabs ----------
@@ -108,15 +178,24 @@
   });
 
   // ---------- Load everything ----------
+  var LEAD_COLUMNS = "id,type,status,name,contact,email,course,category,rating,message,page,notes,createdAt:created_at";
+  // Supabase sends at most 1000 rows at a time.
+  function loadLeads(from) {
+    return call("GET", "/rest/v1/leads?select=" + LEAD_COLUMNS + "&order=created_at.desc,id&limit=1000&offset=" + from).then(function (rows) {
+      if (rows.length < 1000) return rows;
+      return loadLeads(from + 1000).then(function (more) { return rows.concat(more); });
+    });
+  }
+
   function load() {
-    return api("data").then(function (d) {
-      state.leads = d.leads || [];
-      state.media = d.media || [];
-      state.events = d.events || [];
-      state.settings = d.settings || {};
-      state.storage = d.storage;
-      state.blob = d.blob;
-      renderSetup();
+    return call("GET", "/rest/v1/admins?select=user_id").then(function (me) {
+      if (!me.length) throw signedOut("This login is not an admin of this website.");
+      return Promise.all([call("GET", "/rest/v1/rpc/site_data"), loadLeads(0)]);
+    }).then(function (r) {
+      state.settings = r[0].settings;
+      state.media = r[0].media;
+      state.events = r[0].events;
+      state.leads = r[1];
       renderLeads();
       renderMedia();
       renderSettings();
@@ -130,17 +209,7 @@
     var tab = "leads";
     try { tab = sessionStorage.getItem("yd-admin-tab") || "leads"; } catch (e) {}
     openTab(tab);
-    load().catch(function (e) { toast(friendly(e), true); });
-  }
-
-  function renderSetup() {
-    var note = $("#setup-note");
-    var msg = "";
-    if (state.storage === "none") msg = "The database is not connected yet. Enquiries, settings and events can't be saved until it is added in Vercel (Storage → Upstash Redis).";
-    else if (!state.blob) msg = "File storage is not connected yet, so photos, videos and logos can't be uploaded until it is added in Vercel (Storage → Blob).";
-    else if (state.storage === "local") msg = "Test mode on this computer: nothing here changes the live website.";
-    note.hidden = !msg;
-    note.textContent = msg;
+    load().catch(showError);
   }
 
   // ---------- Enquiries (CRM) ----------
@@ -237,11 +306,11 @@
     var del = el("button", { type: "button", className: "btn btn--small btn--danger" }, "Delete");
     del.addEventListener("click", function () {
       if (!confirm("Delete this enquiry from " + (lead.name || "this person") + "? This can't be undone.")) return;
-      api("lead-delete", { id: lead.id }).then(function () {
+      call("DELETE", "/rest/v1/leads?id=eq." + lead.id).then(function () {
         state.leads = state.leads.filter(function (l) { return l.id !== lead.id; });
         renderLeads();
         toast("Enquiry deleted");
-      }).catch(function (e) { toast(friendly(e), true); });
+      }).catch(showError);
     });
     li.append(el("details", { open: !!lead.notes }, el("summary", null, lead.notes ? "Notes" : "Add notes"),
       el("div", { className: "lead__notes" }, notes, el("div", { className: "row-actions" }, save, del))));
@@ -250,17 +319,17 @@
   }
 
   function saveLead(lead, changes) {
-    api("lead-update", Object.assign({ id: lead.id }, changes)).then(function (d) {
-      Object.assign(lead, d.lead);
+    change("leads", lead.id, changes, LEAD_COLUMNS).then(function (saved) {
+      Object.assign(lead, saved);
       renderLeads();
       toast("Saved");
-    }).catch(function (e) { toast(friendly(e), true); });
+    }).catch(showError);
   }
 
   $("#leads-search").addEventListener("input", renderLeads);
   $("#leads-type").addEventListener("change", renderLeads);
   $("#leads-refresh").addEventListener("click", function () {
-    load().then(function () { toast("Up to date"); }).catch(function (e) { toast(friendly(e), true); });
+    load().then(function () { toast("Up to date"); }).catch(showError);
   });
 
   // Spreadsheet download (opens in Excel or Google Sheets)
@@ -284,40 +353,53 @@
   });
 
   // ---------- Uploading files ----------
-  var blobClient = null;
-  function uploadFile(blob, name, type, onProgress) {
-    if (state.storage === "local") {
-      return fetch("/api/upload", { method: "POST", credentials: "same-origin", headers: { "content-type": type }, body: blob })
-        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "upload failed"); onProgress(100); return d.url; }); });
-    }
-    if (!state.blob) return Promise.reject(new Error("File storage is not connected yet."));
-    blobClient = blobClient || import("/admin/vendor/blob-client.js");
-    return blobClient.then(function (m) {
-      return m.upload(name, blob, {
-        access: "public",
-        handleUploadUrl: "/api/upload",
-        contentType: type,
-        multipart: blob.size > 8 * 1024 * 1024,
-        onUploadProgress: function (p) { onProgress(p.percentage); },
+  var MAX_MB = 50; // the limit of Supabase's free plan (also set on the storage bucket)
+
+  // Sends a file to Supabase Storage and gives back its place there, such as "media/annual-day-x7k2.jpg".
+  function uploadFile(blob, path, type, onProgress) {
+    return token().then(function (t) {
+      return new Promise(function (resolve, reject) {
+        var x = new XMLHttpRequest();
+        x.open("POST", URL_BASE + "/storage/v1/object/" + BUCKET + "/" + path);
+        x.setRequestHeader("apikey", KEY);
+        x.setRequestHeader("authorization", "Bearer " + t);
+        x.setRequestHeader("content-type", type);
+        x.setRequestHeader("cache-control", "max-age=31536000");
+        x.upload.onprogress = function (e) { if (e.lengthComputable) onProgress((e.loaded / e.total) * 100); };
+        x.onload = function () {
+          if (x.status === 200) return resolve(path);
+          reject(problem(x.status === 413 || /too large|exceeded/i.test(x.responseText) ? "This file is larger than " + MAX_MB + " MB." : "The upload did not work. Please try again."));
+        };
+        x.onerror = function () { reject(new Error("offline")); };
+        x.send(blob);
       });
-    }).then(function (r) { return r.url; });
+    });
   }
 
+  // Deletes uploaded files. The website no longer uses them by then, so a failure here is only noted.
+  function removeFiles(paths) {
+    paths = paths.filter(Boolean);
+    if (!paths.length) return Promise.resolve();
+    return call("DELETE", "/storage/v1/object/" + BUCKET, { prefixes: paths }).catch(function (e) { console.error("could not delete files", paths, e); });
+  }
+
+  // A tidy file name that is never the same twice.
   function safeName(file, ext) {
     var base = (file.name || "file").replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "file";
-    return base + "." + ext;
+    var id = Array.from(crypto.getRandomValues(new Uint8Array(6)), function (b) { return b.toString(16).padStart(2, "0"); }).join("");
+    return base + "-" + id + "." + ext;
   }
 
   function canvasBlob(canvas, type, quality) {
     return new Promise(function (resolve, reject) {
-      canvas.toBlob(function (b) { b ? resolve(b) : reject(new Error("Could not prepare the image.")); }, type, quality);
+      canvas.toBlob(function (b) { b ? resolve(b) : reject(problem("Could not prepare the image.")); }, type, quality);
     });
   }
 
   // Makes phone photos smaller before upload (max 1600px), keeping their orientation.
   function preparePhoto(file, maxSide, type) {
     return createImageBitmap(file).catch(function () {
-      throw new Error("This photo format can't be read. Please use JPG or PNG.");
+      throw problem("This photo format can't be read. Please use JPG or PNG.");
     }).then(function (bmp) {
       var scale = Math.min(1, maxSide / Math.max(bmp.width, bmp.height));
       var c = el("canvas", { width: Math.round(bmp.width * scale), height: Math.round(bmp.height * scale) });
@@ -348,6 +430,7 @@
     });
   }
 
+  var MEDIA_COLUMNS = "id,kind,path,poster,width,height,caption,position";
   function addFiles(files) {
     Array.prototype.forEach.call(files, function (file) {
       var bar = el("progress", { max: 100, value: 0 });
@@ -360,27 +443,32 @@
       var job;
       if (isPhoto) {
         job = preparePhoto(file, 1600, "image/jpeg").then(function (p) {
-          return uploadFile(p.blob, "media/" + safeName(file, "jpg"), "image/jpeg", progress).then(function (url) {
-            return { kind: "photo", url: url, width: p.width, height: p.height };
+          return uploadFile(p.blob, "media/" + safeName(file, "jpg"), "image/jpeg", progress).then(function (path) {
+            return { kind: "photo", path: path, width: p.width, height: p.height };
           });
         });
       } else if (isVideo) {
-        if (file.size > 300 * 1024 * 1024) job = Promise.reject(new Error("This video is larger than 300 MB. Please send a shorter or smaller video."));
+        if (file.size > MAX_MB * 1024 * 1024) job = Promise.reject(problem("This video is " + Math.ceil(file.size / 1048576) + " MB. The limit is " + MAX_MB + " MB, so please send a shorter or smaller video."));
         else job = videoInfo(file).then(function (info) {
           var posterUp = info.poster ? uploadFile(info.poster, "media/" + safeName(file, "jpg"), "image/jpeg", function () {}) : Promise.resolve("");
           return posterUp.then(function (poster) {
             var ext = { "video/mp4": "mp4", "video/quicktime": "mov", "video/webm": "webm" }[file.type] || "mp4";
-            return uploadFile(file, "media/" + safeName(file, ext), file.type, progress).then(function (url) {
+            return uploadFile(file, "media/" + safeName(file, ext), file.type, progress).then(function (path) {
               if (!info.width) label.append(" — note: this browser couldn't preview the video, so it may not play on every phone. MP4 is safest.");
-              return { kind: "video", url: url, poster: poster, width: info.width, height: info.height };
-            });
+              return { kind: "video", path: path, poster: poster, width: info.width, height: info.height };
+            }, function (e) { removeFiles([poster]); throw e; });
           });
         });
-      } else job = Promise.reject(new Error("Only photos (JPG, PNG) and videos (MP4, MOV) can be uploaded."));
+      } else job = Promise.reject(problem("Only photos (JPG, PNG) and videos (MP4, MOV) can be uploaded."));
 
-      job.then(function (item) { return api("media-add", item); })
-        .then(function (d) {
-          state.media = d.media;
+      job.then(function (item) {
+        return call("POST", "/rest/v1/media?select=" + MEDIA_COLUMNS, item, "return=representation").catch(function (e) {
+          removeFiles([item.path, item.poster]);
+          throw e;
+        });
+      })
+        .then(function (rows) {
+          state.media.unshift(rows[0]);
           renderMedia();
           bar.remove();
           label.textContent = "✓ " + file.name + " — added to the website";
@@ -402,22 +490,19 @@
   drop.addEventListener("drop", function (e) { e.preventDefault(); addFiles(e.dataTransfer.files); });
 
   // ---------- Media list ----------
-  function saveMedia(msg) {
-    return api("media-save", { items: state.media.map(function (m) { return { id: m.id, caption: m.caption }; }) })
-      .then(function (d) { state.media = d.media; renderMedia(); toast(msg || "Saved"); })
-      .catch(function (e) { toast(friendly(e), true); });
-  }
-
   function renderMedia() {
     var list = $("#media-list");
     list.textContent = "";
     $("#media-empty").hidden = state.media.length > 0;
     state.media.forEach(function (m, i) {
       var thumb = m.kind === "video"
-        ? el("video", { src: m.url, poster: m.poster || "", controls: true, playsInline: true, preload: "none" })
-        : el("img", { src: m.url, alt: m.caption || "Uploaded photo", loading: "lazy" });
+        ? el("video", { src: fileUrl(m.path), poster: fileUrl(m.poster), controls: true, playsInline: true, preload: "none" })
+        : el("img", { src: fileUrl(m.path), alt: m.caption || "Uploaded photo", loading: "lazy" });
       var caption = el("input", { value: m.caption || "", placeholder: m.kind === "video" ? "Caption, e.g. Annual day 2026" : "Caption (optional)", maxLength: 120, "aria-label": "Caption" });
-      caption.addEventListener("change", function () { m.caption = caption.value; saveMedia("Caption saved"); });
+      caption.addEventListener("change", function () {
+        change("media", m.id, { caption: caption.value.trim() }, "caption")
+          .then(function (d) { m.caption = d.caption; toast("Caption saved"); }).catch(showError);
+      });
       var up = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move earlier", disabled: i === 0 }, "↑");
       var down = el("button", { type: "button", className: "btn btn--small", "aria-label": "Move later", disabled: i === state.media.length - 1 }, "↓");
       var del = el("button", { type: "button", className: "btn btn--small btn--danger" }, "Delete");
@@ -425,8 +510,12 @@
       down.addEventListener("click", function () { move(i, 1); });
       del.addEventListener("click", function () {
         if (!confirm("Remove this " + (m.kind === "video" ? "video" : "photo") + " from the website?")) return;
-        api("media-delete", { id: m.id }).then(function (d) { state.media = d.media; renderMedia(); toast("Removed from the website"); })
-          .catch(function (e) { toast(friendly(e), true); });
+        call("DELETE", "/rest/v1/media?id=eq." + m.id).then(function () {
+          state.media = state.media.filter(function (o) { return o.id !== m.id; });
+          renderMedia();
+          toast("Removed from the website");
+          return removeFiles([m.path, m.poster]);
+        }).catch(showError);
       });
       list.append(el("li", { className: "card" },
         el("div", { className: "media__thumb" }, thumb, el("span", { className: "media__kind" }, m.kind === "video" ? "Video" : "Photo")),
@@ -436,11 +525,18 @@
   function move(i, d) {
     var j = i + d;
     if (j < 0 || j >= state.media.length) return;
-    var t = state.media[i];
-    state.media[i] = state.media[j];
-    state.media[j] = t;
+    var a = state.media[i];
+    var b = state.media[j];
+    var p = a.position;
+    a.position = b.position;
+    b.position = p;
+    state.media[i] = b;
+    state.media[j] = a;
     renderMedia();
-    saveMedia("Order saved");
+    // Both rows are saved in one request, so the order can't end up half changed.
+    call("POST", "/rest/v1/media?on_conflict=id", [a, b], "resolution=merge-duplicates,return=minimal")
+      .then(function () { toast("Order saved"); })
+      .catch(function (e) { showError(e); if (!e.shown) load().catch(function () {}); });
   }
 
   // ---------- Contact details & logo ----------
@@ -448,7 +544,10 @@
     var f = $("#settings-form");
     ["whatsapp", "whatsapp2", "mobile", "mobile2", "landline", "email"].forEach(function (k) { f[k].value = state.settings[k] || ""; });
     state.logo = state.settings.logo || "";
-    $("#logo-preview").src = state.logo || ORIGINAL_LOGO;
+    $("#logo-preview").src = fileUrl(state.logo) || ORIGINAL_LOGO;
+    var email = (readSession() || {}).email || "";
+    $("#account-email").textContent = email;
+    $("#password-form").username.value = email;
   }
 
   $("#logo-input").addEventListener("change", function (e) {
@@ -458,8 +557,8 @@
     toast("Uploading logo…");
     preparePhoto(file, 600, "image/png")
       .then(function (p) { return uploadFile(p.blob, "logo/" + safeName(file, "png"), "image/png", function () {}); })
-      .then(function (url) { state.logo = url; $("#logo-preview").src = url; toast("Logo ready. Press Save changes to put it on the website."); })
-      .catch(function (err) { toast(friendly(err), true); });
+      .then(function (path) { state.logo = path; $("#logo-preview").src = fileUrl(path); toast("Logo ready. Press Save changes to put it on the website."); })
+      .catch(showError);
   });
   $("#logo-reset").addEventListener("click", function () {
     state.logo = "";
@@ -467,23 +566,59 @@
     toast("Press Save changes to go back to the original logo.");
   });
 
-  var FIELD_NAMES = { whatsapp: "main WhatsApp number", whatsapp2: "second WhatsApp number", mobile: "main mobile", mobile2: "second mobile", landline: "telephone", email: "email", logo: "logo" };
+  var FIELD_NAMES = { whatsapp: "main WhatsApp number", whatsapp2: "second WhatsApp number", mobile: "main mobile", mobile2: "second mobile", landline: "telephone", email: "email" };
+
+  // Indian mobile number -> 10 digits, or null when it is not one.
+  function mobile10(v) {
+    var d = v.replace(/\D/g, "");
+    if (d.length === 12 && d.indexOf("91") === 0) d = d.slice(2);
+    if (d.length === 11 && d[0] === "0") d = d.slice(1);
+    return /^[6-9]\d{9}$/.test(d) ? d : null;
+  }
+
   $("#settings-form").addEventListener("submit", function (e) {
     e.preventDefault();
     var f = e.currentTarget;
     var body = { logo: state.logo };
-    ["whatsapp", "whatsapp2", "mobile", "mobile2", "landline", "email"].forEach(function (k) { body[k] = f[k].value; });
+    var wrong = [];
+    ["whatsapp", "whatsapp2", "mobile", "mobile2"].forEach(function (k) {
+      var v = f[k].value.trim();
+      body[k] = v || k === "whatsapp" || k === "mobile" ? mobile10(v) : "";
+      if (body[k] === null) wrong.push(k);
+    });
+    body.landline = f.landline.value.trim();
+    if (body.landline && !/^[0-9][0-9 -]{6,18}$/.test(body.landline)) wrong.push("landline");
+    body.email = f.email.value.trim();
+    if (body.email && !/^[^\s@<>"]+@[^\s@<>"]+\.[a-z]{2,}$/i.test(body.email)) wrong.push("email");
     var err = $("#settings-error");
-    err.hidden = true;
-    api("settings", body).then(function (d) {
-      state.settings = d.settings;
+    err.hidden = !wrong.length;
+    err.textContent = "Please check the " + wrong.map(function (k) { return FIELD_NAMES[k]; }).join(", ") + ". Mobile numbers need 10 digits.";
+    if (wrong.length) return;
+    var oldLogo = state.settings.logo;
+    change("site_settings", 1, body, "whatsapp,whatsapp2,mobile,mobile2,landline,email,logo").then(function (saved) {
+      state.settings = saved;
       renderSettings();
-      toast("Saved. The website updates within a minute.");
+      toast("Saved. The website is updated.");
+      if (oldLogo !== saved.logo) return removeFiles([oldLogo]);
+    }).catch(showError);
+  });
+
+  // ---------- Admin password ----------
+  $("#password-form").addEventListener("submit", function (e) {
+    e.preventDefault();
+    var f = e.currentTarget;
+    var err = $("#password-error");
+    var fail = function (msg) { err.textContent = msg; err.hidden = !msg; };
+    fail("");
+    if (f.password.value.length < 8) return fail("The password needs at least 8 characters.");
+    call("PUT", "/auth/v1/user", { password: f.password.value }).then(function () {
+      f.reset();
+      toast("Password changed");
+      return call("POST", "/auth/v1/logout?scope=others").catch(function () {}); // signs out other phones and computers
     }).catch(function (x) {
-      if (x.data && x.data.fields) {
-        err.textContent = "Please check the " + x.data.fields.map(function (k) { return FIELD_NAMES[k] || k; }).join(", ") + ". Mobile numbers need 10 digits.";
-        err.hidden = false;
-      } else toast(friendly(x), true);
+      if (x.code === "same_password") fail("That is already your password.");
+      else if (x.code === "weak_password") fail("That password is too easy to guess. Please choose a longer one.");
+      else showError(x);
     });
   });
 
@@ -494,7 +629,7 @@
     if (!state.events.length) list.append(el("li", { className: "muted" }, "No events yet. Press “Add event” to add the first one."));
     state.events.forEach(function (ev, i) {
       var field = function (key, label, placeholder, wide) {
-        var inp = el("input", { value: ev[key] || "", placeholder: placeholder, maxLength: key === "details" ? 200 : 100 });
+        var inp = el("input", { value: ev[key] || "", placeholder: placeholder, maxLength: { title: 100, kind: 40, when: 60, details: 200 }[key] });
         inp.addEventListener("input", function () { ev[key] = inp.value; });
         return el("label", { className: wide ? "is-wide" : "" }, label, inp);
       };
@@ -527,11 +662,9 @@
   });
   $("#events-save").addEventListener("click", function () {
     if (state.events.some(function (e) { return !String(e.title || "").trim(); })) return toast("Every event needs a title.", true);
-    api("events-save", { events: state.events }).then(function (d) {
-      state.events = d.events;
-      renderEvents();
-      toast("Events saved. The website updates within a minute.");
-    }).catch(function (e) { toast(friendly(e), true); });
+    call("POST", "/rest/v1/rpc/save_events", { list: state.events }).then(function () {
+      toast("Events saved. The website is updated.");
+    }).catch(showError);
   });
 
   // Keep enquiries fresh when coming back to the tab
@@ -540,11 +673,6 @@
   });
 
   // ---------- Start ----------
-  fetch("/api/admin?action=me", { credentials: "same-origin" })
-    .then(function (r) { return r.json(); })
-    .then(function (me) {
-      if (me.admin) start();
-      else showLogin(me.passwordSet ? "" : "The admin password has not been set up on Vercel yet.");
-    })
-    .catch(function () { showLogin("The admin panel can't reach the server. Please check your internet connection."); });
+  if (readSession()) start();
+  else showLogin();
 })();

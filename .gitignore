@@ -5,3 +5,5 @@ __pycache__/
 introvideo.mp4
 node_modules/
 .data/
+.env
+.env.*

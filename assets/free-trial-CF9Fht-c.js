@@ -1,3 +1,4 @@
+import { sendLead as ydSendLead } from "./yd-supabase.js";
 import { a as e, n as t, t as n } from "./jsx-runtime-B-hcVAMW.js";
 import { t as r } from "./link-BSAuHvgX.js";
 import { t as a } from "./createLucideIcon-CLdWFMku.js";
@@ -63,23 +64,16 @@ function D() {
     k(null);
     // Saved in the admin panel's Enquiries (CRM); WhatsApp is no longer used for the form.
     D(`sending`);
-    fetch(`/api/leads`, {
-      method: `POST`,
-      headers: { "content-type": `application/json` },
-      body: JSON.stringify({
-        type: `trial`,
-        name: o.data.student_name,
-        contact: o.data.contact,
-        email: o.data.email ?? ``,
-        course: o.data.course,
-        message: o.data.message ?? ``,
-        page: location.pathname + location.search,
-      }),
+    ydSendLead({
+      type: `trial`,
+      name: o.data.student_name,
+      contact: o.data.contact,
+      email: o.data.email ?? ``,
+      course: o.data.course,
+      message: o.data.message ?? ``,
+      page: location.pathname + location.search,
     })
-      .then((r) => {
-        if (!r.ok) throw Error(String(r.status));
-        D(`sent`);
-      })
+      .then(() => D(`sent`))
       .catch((r) => {
         D(`idle`);
         k(
